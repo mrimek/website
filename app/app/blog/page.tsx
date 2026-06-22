@@ -7,7 +7,20 @@ import Footer from '@components/Footer';
 import Header from '@components/Header';
 import constants from '@constants';
 
+import { getAllLaunchWeeks } from '../releases/utils';
 import { formatDate, getAllPosts } from './utils';
+
+interface FeedItem {
+  slug: string;
+  href: string;
+  title: string;
+  date?: string;
+  readingTime: string;
+  excerpt: string;
+  image?: string;
+  /** Category tag shown on the card, e.g. "Releases". Posts have none. */
+  tag?: string;
+}
 
 const {
   company: { name: companyName },
@@ -24,8 +37,38 @@ export const metadata: Metadata = {
 
 export default function BlogPage() {
   const allPosts = getAllPosts();
-  const posts = allPosts.filter((p) => !p.isNote);
   const notes = allPosts.filter((p) => p.isNote);
+
+  // Launch weeks are treated as regular blog entries, interleaved by date. Their slug
+  // points at the /releases article; the start date doubles as the post date.
+  const feed: FeedItem[] = [
+    ...allPosts
+      .filter((p) => !p.isNote)
+      .map((p) => ({
+        slug: p.slug,
+        href: `/blog/${p.slug}`,
+        title: p.title,
+        date: p.date,
+        readingTime: p.readingTime,
+        excerpt: p.excerpt,
+        image: p.image,
+      })),
+    ...getAllLaunchWeeks().map((lw) => ({
+      slug: lw.slug,
+      href: `/releases/${lw.slug}`,
+      title: lw.title,
+      date: lw.date,
+      readingTime: lw.readingTime,
+      excerpt: lw.excerpt,
+      image: lw.image,
+      tag: 'Releases',
+    })),
+  ].sort((a, b) => {
+    if (!a.date && !b.date) return 0;
+    if (!a.date) return 1;
+    if (!b.date) return -1;
+    return new Date(b.date).getTime() - new Date(a.date).getTime(); // Newest first
+  });
 
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
@@ -68,18 +111,18 @@ export default function BlogPage() {
             <p className="text-xl text-gray-700">Latest news, updates, and insights from the {companyName} team</p>
           </div>
 
-          {posts.length === 0 ? (
+          {feed.length === 0 ? (
             <div className="text-center py-20">
               <p className="text-gray-600 text-lg">No blog posts yet. Check back soon!</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {posts.map(({ slug, title, date, readingTime, excerpt, image }) => (
+              {feed.map(({ slug, href, title, date, readingTime, excerpt, image, tag }) => (
                 <article
                   key={slug}
                   className="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow flex flex-col"
                 >
-                  <Link href={`/blog/${slug}`} className="flex flex-col h-full">
+                  <Link href={href} className="flex flex-col h-full">
                     {image && (
                       <div className="aspect-video relative overflow-hidden bg-gray-100">
                         <Image
@@ -92,6 +135,11 @@ export default function BlogPage() {
                       </div>
                     )}
                     <div className="p-6 flex flex-col flex-grow">
+                      {tag && (
+                        <span className="mb-2 inline-flex w-fit items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700">
+                          {tag}
+                        </span>
+                      )}
                       <h2 className="text-xl font-bold text-gray-900 mb-3 hover:text-blue-600 transition-colors line-clamp-2">
                         {title}
                       </h2>

@@ -180,6 +180,7 @@ export default {
       teamPhotoAbsoluteUrl: TEAM_PHOTO_ABSOLUTE_URL,
       about: `${WEBSITE_BASE_URL}/about`,
       stateOfMcp: `${WEBSITE_BASE_URL}/state-of-mcp`,
+      releases: `${WEBSITE_BASE_URL}/releases`,
     },
     structuredData: Object.values(PEOPLE),
     keywords: [
@@ -213,6 +214,8 @@ export default {
       archestra: {
         repoName: DESKTOP_APP_REPO_NAME,
         repoUrl: `${BASE_GITHUB_ORG_URL}/${DESKTOP_APP_REPO_NAME}`,
+        releasesUrl: `${BASE_GITHUB_ORG_URL}/${DESKTOP_APP_REPO_NAME}/releases`,
+        releasesApiUrl: `https://api.github.com/repos/${GITHUB_ORG_NAME}/${DESKTOP_APP_REPO_NAME}/releases`,
       },
     },
   },

@@ -41,6 +41,9 @@ export default function Header() {
           <Link href="/docs" className="text-sm text-gray-500 hover:text-gray-900 transition-colors">
             Docs
           </Link>
+          <Link href="/releases" className="text-sm text-gray-500 hover:text-gray-900 transition-colors">
+            Releases
+          </Link>
           <Link href="/mcp-catalog" className="text-sm text-gray-500 hover:text-gray-900 transition-colors">
             MCP Catalog
           </Link>
@@ -102,6 +105,13 @@ export default function Header() {
               onClick={() => setIsMobileMenuOpen(false)}
             >
               Docs
+            </Link>
+            <Link
+              href="/releases"
+              className="px-3 py-2 text-sm text-gray-500 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-colors"
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Releases
             </Link>
             <Link
               href="/mcp-catalog"
