@@ -1,28 +1,17 @@
 'use client';
 
-import { Check, Code, Copy, Globe, MessageSquare, Rocket, Terminal } from 'lucide-react';
+import { Check, Code, Copy, Rocket, Terminal } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 type LaunchTab = 'development' | 'quickstart' | 'production';
 type ShellType = 'bash' | 'powershell';
-type QuickstartStep = 'choose-provider' | 'choose-exposure' | 'ngrok-input' | 'ready';
-export type MessagingProvider = 'slack' | 'msteams';
 
 const linkClass = 'text-gray-500 hover:text-gray-300 underline underline-offset-2';
 
-export default function QuickStartBlock({
-  messagingProvider = 'slack',
-  onMessagingProviderChange,
-}: {
-  messagingProvider?: MessagingProvider;
-  onMessagingProviderChange?: (provider: MessagingProvider) => void;
-} = {}) {
+export default function QuickStartBlock() {
   const [copied, setCopied] = useState(false);
   const [launchTab, setLaunchTab] = useState<LaunchTab>('quickstart');
   const [shell, setShell] = useState<ShellType>('bash');
-  const [quickstartStep, setQuickstartStep] = useState<QuickstartStep>('choose-provider');
-  const [ngrokKey, setNgrokKey] = useState('');
-  const [customDomain, setCustomDomain] = useState('');
 
   useEffect(() => {
     if (navigator.platform?.startsWith('Win') || navigator.userAgent?.includes('Windows')) {
@@ -30,26 +19,15 @@ export default function QuickStartBlock({
     }
   }, []);
 
-  // Reset quickstart step when tab changes
+  // Reset copied state when tab changes
   useEffect(() => {
-    if (launchTab === 'quickstart') {
-      setQuickstartStep('choose-provider');
-    }
-    setNgrokKey('');
-    setCustomDomain('');
     setCopied(false);
   }, [launchTab]);
 
   const lc = shell === 'bash' ? '\\' : '`';
 
-  const getQuickstartCommand = () => {
-    const base = `docker pull archestra/platform:latest;\ndocker run -p 9000:9000 -p 3000:3000 ${lc}\n  -e ARCHESTRA_QUICKSTART=true ${lc}`;
-    let extra = '';
-    if (ngrokKey) extra += `\n  -e ARCHESTRA_NGROK_AUTH_TOKEN=${ngrokKey} ${lc}`;
-    if (customDomain) extra += `\n  -e ARCHESTRA_API_BASE_URL=${customDomain} ${lc}`;
-    const suffix = `\n  -v /var/run/docker.sock:/var/run/docker.sock ${lc}\n  -v archestra-postgres-data:/var/lib/postgresql/data ${lc}\n  -v archestra-app-data:/app/data ${lc}\n  archestra/platform;`;
-    return base + extra + suffix;
-  };
+  const getQuickstartCommand = () =>
+    `docker pull archestra/platform:latest;\ndocker run -p 9000:9000 -p 3000:3000 ${lc}\n  -e ARCHESTRA_QUICKSTART=true ${lc}\n  -v /var/run/docker.sock:/var/run/docker.sock ${lc}\n  -v archestra-postgres-data:/var/lib/postgresql/data ${lc}\n  -v archestra-app-data:/app/data ${lc}\n  archestra/platform;`;
 
   const commands: Record<LaunchTab, string> = {
     development: 'git clone https://github.com/archestra-ai/archestra.git\ncd archestra/platform\ntilt up',
@@ -68,149 +46,7 @@ export default function QuickStartBlock({
     setCopied(false);
   };
 
-  const renderQuickstartOverlay = () => {
-    if (launchTab !== 'quickstart' || quickstartStep === 'ready') return null;
-
-    if (quickstartStep === 'choose-provider') {
-      return (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 md:p-8">
-          <div className="absolute inset-0 backdrop-blur-[2px] bg-[#0d1117]/70 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_90%)]"></div>
-          <div className="absolute inset-0 bg-[#0d1117]/40"></div>
-          <p className="relative text-gray-300 text-sm md:text-base text-center mb-6">
-            How will your users interact with the agent?
-          </p>
-          <div className="relative grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-md">
-            <button
-              onClick={() => {
-                if (onMessagingProviderChange) onMessagingProviderChange('slack');
-                setQuickstartStep('ready');
-              }}
-              className="group flex flex-col items-center gap-2 px-4 py-5 rounded-lg bg-gray-800/60 border border-gray-700/50 hover:border-indigo-500/50 hover:bg-gray-800 transition-all"
-            >
-              <div className="flex items-center gap-1.5 mb-1">
-                <div className="w-9 h-9 rounded-full bg-indigo-500/10 flex items-center justify-center group-hover:bg-indigo-500/20 transition-colors">
-                  <img src="/logo-slack.png" alt="" className="w-5 h-5" />
-                </div>
-                <span className="text-gray-500 text-sm">/</span>
-                <div className="w-9 h-9 rounded-full bg-indigo-500/10 flex items-center justify-center group-hover:bg-indigo-500/20 transition-colors">
-                  <svg className="w-5 h-5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                    />
-                  </svg>
-                </div>
-              </div>
-              <span className="text-sm font-medium text-gray-200">Slack or Web UI</span>
-              <span className="text-xs text-gray-500 text-center">
-                Chat with agent via Slack or built-in web interface
-              </span>
-            </button>
-            <button
-              onClick={() => {
-                if (onMessagingProviderChange) onMessagingProviderChange('msteams');
-                setQuickstartStep('choose-exposure');
-              }}
-              className="group flex flex-col items-center gap-2 px-4 py-5 rounded-lg bg-gray-800/60 border border-gray-700/50 hover:border-indigo-500/50 hover:bg-gray-800 transition-all"
-            >
-              <div className="w-9 h-9 rounded-full bg-indigo-500/10 flex items-center justify-center mb-1 group-hover:bg-indigo-500/20 transition-colors">
-                <img src="/logo-ms-teams.png" alt="" className="w-5 h-5" />
-              </div>
-              <span className="text-sm font-medium text-gray-200">Microsoft Teams</span>
-              <span className="text-xs text-gray-500 text-center">Requires exposing Archestra to the internet</span>
-            </button>
-          </div>
-        </div>
-      );
-    }
-
-    if (quickstartStep === 'choose-exposure') {
-      return (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 md:p-8 animate-[fadeIn_0.3s_ease-out]">
-          <div className="absolute inset-0 backdrop-blur-[2px] bg-[#0d1117]/70 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_90%)]"></div>
-          <div className="absolute inset-0 bg-[#0d1117]/40"></div>
-          <p className="relative text-gray-400 text-xs md:text-sm text-center mb-6 max-w-md">
-            MS Teams requires Archestra to be reachable from the internet. How would you like to expose it?
-          </p>
-          <div className="relative grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-md animate-[slideIn_0.3s_ease-out]">
-            <button
-              onClick={() => setQuickstartStep('ngrok-input')}
-              className="group flex flex-col items-center gap-2 px-4 py-5 rounded-lg bg-gray-800/60 border border-gray-700/50 hover:border-indigo-500/50 hover:bg-gray-800 transition-all"
-            >
-              <div className="w-9 h-9 rounded-full bg-indigo-500/10 flex items-center justify-center mb-1 group-hover:bg-indigo-500/20 transition-colors">
-                <Globe className="w-4 h-4 text-indigo-400" />
-              </div>
-              <span className="text-sm font-medium text-gray-200">ngrok</span>
-              <span className="text-xs text-gray-500 text-center">
-                Fastest way to expose local server to the internet
-              </span>
-            </button>
-            <button
-              onClick={() => setQuickstartStep('ready')}
-              className="group flex flex-col items-center gap-2 px-4 py-5 rounded-lg bg-gray-800/60 border border-gray-700/50 hover:border-gray-600 hover:bg-gray-800 transition-all"
-            >
-              <div className="w-9 h-9 rounded-full bg-gray-700/50 flex items-center justify-center mb-1 group-hover:bg-gray-700 transition-colors">
-                <Terminal className="w-4 h-4 text-gray-400" />
-              </div>
-              <span className="text-sm font-medium text-gray-200">I&apos;ll expose later</span>
-              <span className="text-xs text-gray-500 text-center">Skip for now, configure exposure after setup</span>
-            </button>
-          </div>
-          <button
-            onClick={() => setQuickstartStep('choose-provider')}
-            className="relative mt-4 text-xs text-gray-600 hover:text-gray-400 transition-colors"
-          >
-            &larr; Back
-          </button>
-        </div>
-      );
-    }
-
-    if (quickstartStep === 'ngrok-input') {
-      return (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 animate-[fadeIn_0.3s_ease-out]">
-          <div className="absolute inset-0 backdrop-blur-[2px] bg-[#0d1117]/70 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_90%)]"></div>
-          <div className="absolute inset-0 bg-[#0d1117]/40"></div>
-          <label className="relative text-gray-300 text-sm md:text-base mb-2">Enter your ngrok API key</label>
-          <p className="relative text-gray-500 text-xs mb-4">
-            Get one at{' '}
-            <a href="https://ngrok.com/" target="_blank" rel="noopener noreferrer" className={linkClass}>
-              ngrok.com
-            </a>
-          </p>
-          <input
-            type="text"
-            value={ngrokKey}
-            onChange={(e) => setNgrokKey(e.target.value)}
-            className="relative w-full max-w-xs px-3 py-2 text-sm rounded-md bg-gray-800 text-gray-200 border border-gray-700 focus:outline-none focus:border-indigo-500 font-mono"
-            placeholder="ngrok API key"
-          />
-          <button
-            onClick={() => setQuickstartStep('ready')}
-            className="relative mt-4 px-6 py-2 text-sm font-medium rounded-md bg-indigo-600 text-white hover:bg-indigo-500 transition-colors"
-          >
-            Continue
-          </button>
-          <button
-            onClick={() => setQuickstartStep('choose-exposure')}
-            className="relative mt-2 text-xs text-gray-600 hover:text-gray-400 transition-colors"
-          >
-            &larr; Back
-          </button>
-        </div>
-      );
-    }
-
-    return null;
-  };
-
   const renderLineContinuation = () => <span className="text-gray-600">{lc}</span>;
-
-  const agentTriggersPath = `/agent-triggers/${messagingProvider === 'msteams' ? 'ms-teams' : 'slack'}`;
-  const agentTriggersBase = ngrokKey || customDomain ? '<archestra_url>' : 'localhost:3000';
-  const agentTriggersHref = ngrokKey || customDomain ? undefined : `http://localhost:3000${agentTriggersPath}`;
 
   const renderQuickstartCommand = () => (
     <div>
@@ -241,24 +77,6 @@ export default function QuickStartBlock({
           </span>{' '}
           {renderLineContinuation()}
           {'\n'}
-          {ngrokKey && (
-            <>
-              <span className="text-gray-300">
-                {'  '}-e <span className="text-purple-400">ARCHESTRA_NGROK_AUTH_TOKEN</span>={ngrokKey}
-              </span>{' '}
-              {renderLineContinuation()}
-              {'\n'}
-            </>
-          )}
-          {customDomain && (
-            <>
-              <span className="text-gray-300">
-                {'  '}-e <span className="text-purple-400">ARCHESTRA_API_BASE_URL</span>={customDomain}
-              </span>{' '}
-              {renderLineContinuation()}
-              {'\n'}
-            </>
-          )}
           <span className="text-gray-300">{'  '}-v /var/run/docker.sock:/var/run/docker.sock</span>{' '}
           {renderLineContinuation()}
           {'\n'}
@@ -319,7 +137,7 @@ export default function QuickStartBlock({
           })}
         </div>
         <div className="flex items-center gap-2">
-          {launchTab !== 'development' && !(launchTab === 'quickstart' && quickstartStep !== 'ready') && (
+          {launchTab !== 'development' && (
             <div className="flex items-center gap-1 text-xs">
               <button
                 onClick={() => setShell('bash')}
@@ -346,13 +164,12 @@ export default function QuickStartBlock({
         <button
           onClick={handleCopy}
           className={`absolute top-3 right-3 flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-md transition-all z-20 ${
-            launchTab === 'quickstart' && quickstartStep !== 'ready' ? 'hidden' : ''
-          } ${copied ? 'bg-green-500/20 text-green-400' : 'text-gray-500 hover:text-gray-300 hover:bg-gray-700/50'}`}
+            copied ? 'bg-green-500/20 text-green-400' : 'text-gray-500 hover:text-gray-300 hover:bg-gray-700/50'
+          }`}
         >
           {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
           <span>{copied ? 'Copied' : 'Copy'}</span>
         </button>
-        {renderQuickstartOverlay()}
         {launchTab === 'development' && (
           <div>
             <div className="flex text-gray-600 mb-3">
@@ -415,9 +232,7 @@ export default function QuickStartBlock({
             </div>
           </div>
         )}
-        {launchTab === 'quickstart' && (
-          <div className={quickstartStep !== 'ready' ? 'opacity-60' : undefined}>{renderQuickstartCommand()}</div>
-        )}
+        {launchTab === 'quickstart' && renderQuickstartCommand()}
         {launchTab === 'production' && (
           <div>
             <div className="flex text-gray-600 mb-3">

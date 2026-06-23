@@ -11,12 +11,11 @@ import Footer from '@components/Footer';
 import Header from '@components/Header';
 import MermaidDiagram from '@components/MermaidDiagram';
 import NewsletterForm from '@components/NewsletterForm';
-import QuickStartBlock, { type MessagingProvider } from '@components/QuickStartBlock';
+import QuickStartBlock from '@components/QuickStartBlock';
 import constants from '@constants';
 
 export default function Home() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [messagingProvider, setMessagingProvider] = useState<MessagingProvider>('slack');
   const phClient = usePostHog();
 
   return (
@@ -173,7 +172,7 @@ export default function Home() {
               <div className="text-center mb-10">
                 <h2 className="text-2xl md:text-3xl font-medium text-gray-900 tracking-[-0.02em]">Quick Start</h2>
               </div>
-              <QuickStartBlock messagingProvider={messagingProvider} onMessagingProviderChange={setMessagingProvider} />
+              <QuickStartBlock />
             </div>
           </div>
         </section>
@@ -1526,7 +1525,7 @@ export default function Home() {
             <div className="text-center mb-10">
               <h2 className="text-3xl md:text-4xl font-medium text-gray-900 tracking-[-0.02em]">Quick Start</h2>
             </div>
-            <QuickStartBlock messagingProvider={messagingProvider} onMessagingProviderChange={setMessagingProvider} />
+            <QuickStartBlock />
           </div>
         </section>
       </main>
