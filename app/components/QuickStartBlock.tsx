@@ -27,7 +27,7 @@ export default function QuickStartBlock() {
   const lc = shell === 'bash' ? '\\' : '`';
 
   const getQuickstartCommand = () =>
-    `docker pull archestra/platform:latest;\ndocker run -p 9000:9000 -p 3000:3000 ${lc}\n  -e ARCHESTRA_QUICKSTART=true ${lc}\n  -v /var/run/docker.sock:/var/run/docker.sock ${lc}\n  -v archestra-postgres-data:/var/lib/postgresql/data ${lc}\n  -v archestra-app-data:/app/data ${lc}\n  archestra/platform;`;
+    `docker pull archestra/platform:latest;\ndocker run -p 9000:9000 -p 3000:3000 ${lc}\n  -e ARCHESTRA_QUICKSTART=true ${lc}\n  -e ARCHESTRA_BETA=true ${lc}\n  -v /var/run/docker.sock:/var/run/docker.sock ${lc}\n  -v archestra-postgres-data:/var/lib/postgresql/data ${lc}\n  -v archestra-app-data:/app/data ${lc}\n  archestra/platform;`;
 
   const commands: Record<LaunchTab, string> = {
     development: 'git clone https://github.com/archestra-ai/archestra.git\ncd archestra/platform\ntilt up',
@@ -74,6 +74,11 @@ export default function QuickStartBlock() {
           {'\n'}
           <span className="text-gray-300">
             {'  '}-e <span className="text-purple-400">ARCHESTRA_QUICKSTART</span>=true
+          </span>{' '}
+          {renderLineContinuation()}
+          {'\n'}
+          <span className="text-gray-300">
+            {'  '}-e <span className="text-purple-400">ARCHESTRA_BETA</span>=true
           </span>{' '}
           {renderLineContinuation()}
           {'\n'}
