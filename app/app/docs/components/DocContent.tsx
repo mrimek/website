@@ -22,17 +22,6 @@ const SwaggerUI = dynamic(() => import('./SwaggerUI'), {
   ),
 });
 
-// Dynamically import the interactive architecture diagram (React Flow) to avoid SSR issues
-const ArchitectureDiagram = dynamic(
-  () => import('./architecture-diagram/architecture-diagram').then((m) => m.ArchitectureDiagram),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="not-prose my-8 h-[460px] w-full animate-pulse rounded-lg border border-gray-200 bg-gray-50" />
-    ),
-  }
-);
-
 interface DocContentProps {
   content: string;
 }
@@ -192,14 +181,7 @@ export default function DocContent({ content }: DocContentProps) {
 
   // If swagger-ui directive is present, extract the content without the directive
   // and render SwaggerUI component
-  const swaggerStripped = hasSwaggerUI ? content.replace(/:::swagger-ui\s*:::/g, '').trim() : content;
-
-  // Replace the architecture-diagram directive with a placeholder element; the `div`
-  // component override below renders the interactive React Flow diagram in its place.
-  const processedContent = swaggerStripped.replace(
-    /:::architecture-diagram\s*:::/g,
-    '<div class="architecture-diagram"></div>'
-  );
+  const processedContent = hasSwaggerUI ? content.replace(/:::swagger-ui\s*:::/g, '').trim() : content;
 
   useEffect(() => {
     // Initialize mermaid
@@ -473,9 +455,6 @@ export default function DocContent({ content }: DocContentProps) {
           td: ({ node, ...props }) => <td {...props} className="px-3.5 py-2.5 text-[13px] text-gray-900 break-words" />,
           // Custom components for callouts
           div: ({ node, className, children, ...props }) => {
-            if (className?.includes('architecture-diagram')) {
-              return <ArchitectureDiagram />;
-            }
             if (className?.includes('callout')) {
               const type = className.split('-')[1] || 'info';
               const leftBorder = {
