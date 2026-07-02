@@ -255,6 +255,7 @@
               "Job Search",
               "Local files",
               "General",
+              "MCP Apps Demo",
               null
             ]
           },
@@ -747,7 +748,8 @@
                 "Enterprise",
                 "Job Search",
                 "Local files",
-                "General"
+                "General",
+                "MCP Apps Demo"
               ],
               "description": "Filter by category"
             },
@@ -1011,7 +1013,8 @@
                           "Enterprise",
                           "Job Search",
                           "Local files",
-                          "General"
+                          "General",
+                          "MCP Apps Demo"
                         ]
                       }
                     }

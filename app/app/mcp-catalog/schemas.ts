@@ -50,6 +50,7 @@ export const McpServerCategorySchema = z.enum([
   'Job Search',
   'Local files',
   'General',
+  'MCP Apps Demo',
 ]);
 
 export const MCPDependencySchema = z.object({
