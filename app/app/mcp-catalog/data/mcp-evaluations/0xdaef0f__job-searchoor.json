@@ -30,7 +30,7 @@
       "provider": null,
       "required": false
     },
-    "works_in_archestra": true
+    "works_in_archestra": false
   },
   "github_info": {
     "owner": "0xDAEF0F",
