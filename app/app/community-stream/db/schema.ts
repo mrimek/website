@@ -1,4 +1,4 @@
-import { index, integer, jsonb, pgTable, text, timestamp, varchar } from 'drizzle-orm/pg-core';
+import { index, integer, jsonb, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 export const slackUsers = pgTable('slack_users', {
   id: varchar('id', { length: 32 }).primaryKey(),
@@ -47,4 +47,18 @@ export const syncState = pgTable('sync_state', {
   oldestTs: varchar('oldest_ts', { length: 32 }), // oldest message ts we've fetched
   newestTs: varchar('newest_ts', { length: 32 }), // newest message ts we've fetched
   updatedAt: timestamp('updated_at').defaultNow(),
+});
+
+// One-time onboarding survey answers submitted from Archestra platform
+// deployments (see platform: /api/onboarding/survey). The platform forwards the
+// answers here; we also record the reporting deployment's version and IP.
+export const onboardingSurveyResponses = pgTable('onboarding_survey_responses', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  role: text('role').notNull(),
+  workEnvironment: text('work_environment').notNull(),
+  referralSource: text('referral_source').notNull(),
+  workEmail: text('work_email'),
+  archestraVersion: text('archestra_version'),
+  ip: text('ip'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
 });
