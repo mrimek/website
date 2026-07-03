@@ -52,8 +52,15 @@ export default async function DocPage({ params }: Props) {
                 Docs
               </Link>
               <span>/</span>
-              <span className="text-gray-500">{doc.category}</span>
-              <span>/</span>
+              {/* Skip the category crumb when it matches the title, so a
+                  single-page category (e.g. Projects) doesn't read as a
+                  duplicate "Projects / Projects". */}
+              {doc.category && doc.category !== doc.title && (
+                <>
+                  <span className="text-gray-500">{doc.category}</span>
+                  <span>/</span>
+                </>
+              )}
               <span className="text-gray-900 font-medium">{doc.title}</span>
             </div>
             <a

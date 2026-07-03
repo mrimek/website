@@ -76,6 +76,18 @@ function buildSidebarItems(category: DocCategory): SidebarItem[] {
   return [...directItems, ...subcategoryItems].sort((a, b) => a.order - b.order);
 }
 
+// A category holding exactly one page and no subcategories has nothing to
+// group, so it renders as a single clickable item instead of a header plus a
+// lone child. `subcategories` is undefined (not []) when empty, so the guard
+// below is enough. Returns the page to link to, or null when the category
+// should render its normal header-and-children layout.
+function getCollapsedDoc(category: DocCategory): DocPage | null {
+  if (category.docs.length === 1 && !category.subcategories) {
+    return category.docs[0];
+  }
+  return null;
+}
+
 export default function DocsSidebar({ categories }: DocsSidebarProps) {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -127,6 +139,26 @@ export default function DocsSidebar({ categories }: DocsSidebarProps) {
               {categories.map((category) => {
                 const isActive = isActiveCategory(category);
                 const items = buildSidebarItems(category);
+                const collapsedDoc = getCollapsedDoc(category);
+
+                // Single-page, no-subcategory categories collapse into one
+                // clickable item (see the desktop block for the rationale).
+                if (collapsedDoc) {
+                  const isDocActive = isActiveDoc(collapsedDoc.slug);
+                  return (
+                    <Link
+                      key={category.slug}
+                      href={`/docs/${collapsedDoc.slug}`}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className={`flex items-center gap-2 px-4 py-2 text-sm font-medium ${
+                        isDocActive ? 'bg-blue-50 text-blue-700' : 'text-gray-700 hover:bg-gray-50'
+                      }`}
+                    >
+                      {categoryIcons[category.name] || <FileText className="h-4 w-4" />}
+                      <span>{collapsedDoc.title}</span>
+                    </Link>
+                  );
+                }
 
                 return (
                   <div key={category.slug} className="">
@@ -220,6 +252,29 @@ export default function DocsSidebar({ categories }: DocsSidebarProps) {
             {categories.map((category) => {
               const isActive = isActiveCategory(category);
               const items = buildSidebarItems(category);
+              const collapsedDoc = getCollapsedDoc(category);
+
+              // A category with a single page and no subcategories renders as
+              // one clickable nav item, so the section and page names don't
+              // read as a duplicate (e.g. "Projects" instead of Projects/Projects).
+              if (collapsedDoc) {
+                const isDocActive = isActiveDoc(collapsedDoc.slug);
+                return (
+                  <Link
+                    key={category.slug}
+                    href={`/docs/${collapsedDoc.slug}`}
+                    // Align the icon with the section-header icons above (no left
+                    // offset); the negative margin lets the active/hover pill
+                    // bleed slightly wider than the text without shifting the icon.
+                    className={`flex items-center gap-2.5 -mx-2 px-2 py-1 text-sm font-medium rounded-md transition-colors ${
+                      isDocActive ? 'bg-blue-50 text-blue-700' : 'text-gray-700 hover:text-gray-900 hover:bg-gray-50'
+                    }`}
+                  >
+                    {categoryIcons[category.name] || <FileText className="h-4 w-4" />}
+                    <span>{collapsedDoc.title}</span>
+                  </Link>
+                );
+              }
 
               return (
                 <div key={category.slug} className="flex flex-col gap-1.5">
