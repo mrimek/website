@@ -386,8 +386,6 @@ export async function runSlackSync(): Promise<void> {
   const db = getDb();
   const channels = {
     general: process.env.SLACK_CHANNEL_GENERAL!,
-    social: process.env.SLACK_CHANNEL_SOCIAL!,
-    development: process.env.SLACK_CHANNEL_DEVELOPMENT!,
   };
 
   console.log('Starting Slack sync...');

@@ -135,7 +135,11 @@ async function renderDatePage(
     }
   }
 
-  const messages = JSON.parse(JSON.stringify(rawMessages));
+  // Load neighbor days too so scrolling flows across day boundaries
+  const rawPrevMessages = prevDate ? await cachedGetMessagesByDate(ch.id, prevDate) : [];
+  const rawNextMessages = nextDate ? await cachedGetMessagesByDate(ch.id, nextDate) : [];
+
+  const messages = JSON.parse(JSON.stringify([...rawPrevMessages, ...rawMessages, ...rawNextMessages]));
   const users = JSON.parse(JSON.stringify(rawUsers));
 
   const structuredData = {
@@ -157,6 +161,7 @@ async function renderDatePage(
         currentDate={date}
         prevDate={prevDate}
         nextDate={nextDate}
+        availableDates={availableDates}
       />
     </>
   );

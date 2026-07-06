@@ -22,14 +22,22 @@ let syncTimer: ReturnType<typeof setInterval> | null = null;
 
 const SYNC_INTERVAL_MS = 60 * 60 * 1000; // 1 hour
 
+// Only #general exists in Slack now; the DB may still hold rows for deleted channels.
+const ACTIVE_CHANNELS = new Set(['general']);
+
+function activeChannels(channels: Channel[]): Channel[] {
+  return channels.filter((ch) => ACTIVE_CHANNELS.has(ch.name));
+}
+
 async function loadFromDb(): Promise<CacheData> {
   const db = getDb();
 
-  const [channels, userRows, allMessages] = await Promise.all([
+  const [channelRows, userRows, allMessages] = await Promise.all([
     db.select().from(slackChannels).orderBy(asc(slackChannels.name)),
     db.select().from(slackUsers),
     db.select().from(slackMessages).orderBy(asc(slackMessages.createdAt)),
   ]);
+  const channels = activeChannels(channelRows);
 
   const users: Record<string, User> = {};
   for (const u of userRows) {
@@ -66,11 +74,12 @@ async function incrementalRefresh(): Promise<void> {
   const db = getDb();
   const since = new Date(cache.loadedAt);
 
-  const [channels, userRows, updatedMessages] = await Promise.all([
+  const [channelRows, userRows, updatedMessages] = await Promise.all([
     db.select().from(slackChannels).orderBy(asc(slackChannels.name)),
     db.select().from(slackUsers),
     db.select().from(slackMessages).where(gt(slackMessages.syncedAt, since)).orderBy(asc(slackMessages.createdAt)),
   ]);
+  const channels = activeChannels(channelRows);
 
   // Update channels and users (small tables, cheap)
   cache.channels = channels;

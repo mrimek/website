@@ -73,4 +73,29 @@ export const oldLinksRedirects = [
     destination: '/docs/platform-identity-providers',
     permanent: true,
   },
+  {
+    source: '/docs/platform-knowledge-sync-internals',
+    destination: '/docs/platform-knowledge-architecture',
+    permanent: true,
+  },
+
+  // Community calls page was removed when the careers page landed (#420);
+  // the community stream is the current community hub.
+  {
+    source: '/community-calls',
+    destination: '/community-stream',
+    permanent: true,
+  },
+
+  // Slack channels #social and #development were deleted; only #general remains.
+  {
+    source: '/community-stream/social/:path*',
+    destination: '/community-stream/general',
+    permanent: true,
+  },
+  {
+    source: '/community-stream/development/:path*',
+    destination: '/community-stream/general',
+    permanent: true,
+  },
 ];

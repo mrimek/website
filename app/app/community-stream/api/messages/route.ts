@@ -5,6 +5,7 @@ import {
   cachedGetMessagesAfter,
   cachedGetMessagesAround,
   cachedGetMessagesBefore,
+  cachedGetMessagesByDate,
   cachedGetUsers,
   cachedHasNewerMessages,
   cachedHasOlderMessages,
@@ -16,6 +17,7 @@ export async function GET(request: NextRequest) {
   const around = searchParams.get('around');
   const before = searchParams.get('before');
   const after = searchParams.get('after');
+  const date = searchParams.get('date');
   const limit = parseInt(searchParams.get('limit') || '50', 10);
 
   if (!channelId) {
@@ -23,7 +25,9 @@ export async function GET(request: NextRequest) {
   }
 
   let messages;
-  if (around) {
+  if (date) {
+    messages = await cachedGetMessagesByDate(channelId, date);
+  } else if (around) {
     messages = await cachedGetMessagesAround(channelId, around, limit);
   } else if (before) {
     messages = await cachedGetMessagesBefore(channelId, before, limit);

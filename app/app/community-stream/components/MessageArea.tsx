@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { Channel, MessagePage, SlackMessage, User } from '../data/types';
 import { useCommunityStats } from '../data/use-stats';
@@ -17,6 +17,7 @@ interface MessageAreaProps {
   currentDate?: string;
   prevDate?: string | null;
   nextDate?: string | null;
+  availableDates?: string[];
 }
 
 function formatDate(timestamp: string): string {
@@ -68,13 +69,112 @@ export default function MessageArea({
   currentDate,
   prevDate,
   nextDate,
+  availableDates,
 }: MessageAreaProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [messages] = useState<SlackMessage[]>(initialData?.messages ?? []);
-  const [users] = useState<Record<string, User>>(initialData?.users ?? {});
+  const [messages, setMessages] = useState<SlackMessage[]>(initialData?.messages ?? []);
+  const [users, setUsers] = useState<Record<string, User>>(initialData?.users ?? {});
   const initialScrollDone = useRef(false);
 
-  // Scroll to focused message or top after initial load
+  // The day currently in view; starts as the page's date, updated by scroll-spy
+  const [visibleDate, setVisibleDate] = useState(currentDate);
+  const visibleDateRef = useRef(currentDate);
+
+  // Range of days already loaded (server preloads prevDate..nextDate)
+  const loadedRange = useRef({ first: prevDate ?? currentDate, last: nextDate ?? currentDate });
+  // Day the view is anchored to while auto-filling (the page's day, or the latest
+  // earlier day with messages when the page's day is empty)
+  const anchorDateRef = useRef<string | null>(
+    (() => {
+      if (!currentDate || focusedMessageTs) return null;
+      const dates = (initialData?.messages ?? []).map((m) => getISODateKey(m.createdAt));
+      if (dates.includes(currentDate)) return currentDate;
+      const before = dates.filter((d) => d < currentDate);
+      return before.length > 0 ? before[before.length - 1] : null;
+    })()
+  );
+  const fillActiveRef = useRef(true);
+  const loadingRef = useRef(false);
+  // scrollHeight captured before a prepend, to preserve the viewport position
+  const pendingScrollAdjust = useRef<number | null>(null);
+
+  useLayoutEffect(() => {
+    if (pendingScrollAdjust.current !== null && scrollRef.current) {
+      const container = scrollRef.current;
+      container.scrollTop += container.scrollHeight - pendingScrollAdjust.current;
+      pendingScrollAdjust.current = null;
+    }
+  }, [messages]);
+
+  async function loadDay(date: string, direction: 'older' | 'newer') {
+    if (loadingRef.current) return;
+    loadingRef.current = true;
+    try {
+      const res = await fetch(`/community-stream/api/messages?channelId=${channel.id}&date=${date}`);
+      const data: MessagePage = await res.json();
+      if (direction === 'older') {
+        loadedRange.current.first = date;
+        pendingScrollAdjust.current = scrollRef.current?.scrollHeight ?? null;
+        setMessages((prev) => [...data.messages, ...prev]);
+      } else {
+        loadedRange.current.last = date;
+        setMessages((prev) => [...prev, ...data.messages]);
+      }
+      setUsers((prev) => ({ ...prev, ...data.users }));
+    } finally {
+      loadingRef.current = false;
+    }
+  }
+
+  // Short days (or empty ones, like today before anyone posts) don't fill the viewport,
+  // so scroll events never fire and the edge-loading below would dead-end. Keep pulling
+  // adjacent days (older first) until the container is scrollable or nothing is left.
+  useEffect(() => {
+    if (!availableDates || availableDates.length === 0) return;
+    let cancelled = false;
+
+    function fillViewport() {
+      if (cancelled) return;
+      const container = scrollRef.current;
+      if (!container) return;
+
+      // While filling, keep the viewport pinned to the anchor day — prepends can't be
+      // compensated via scrollTop when the container isn't scrollable yet.
+      if (fillActiveRef.current && anchorDateRef.current) {
+        const anchorEl = container.querySelector<HTMLElement>(`[data-msg-date="${anchorDateRef.current}"]`);
+        if (anchorEl) container.scrollTop = anchorEl.offsetTop;
+      }
+
+      if (container.scrollHeight > container.clientHeight + 100) {
+        fillActiveRef.current = false;
+        return;
+      }
+      if (loadingRef.current) {
+        // A day is still being fetched; check again once it settles
+        setTimeout(fillViewport, 100);
+        return;
+      }
+
+      const { first, last } = loadedRange.current;
+      const firstIdx = first ? availableDates!.indexOf(first) : -1;
+      if (firstIdx > 0) {
+        loadDay(availableDates![firstIdx - 1], 'older');
+        return;
+      }
+      const lastIdx = last ? availableDates!.indexOf(last) : -1;
+      if (lastIdx >= 0 && lastIdx < availableDates!.length - 1) {
+        loadDay(availableDates![lastIdx + 1], 'newer');
+      }
+    }
+
+    fillViewport();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages, availableDates]);
+
+  // Scroll to focused message or the current day's first message after initial load
   useEffect(() => {
     if (messages.length === 0 || initialScrollDone.current) return;
     initialScrollDone.current = true;
@@ -92,7 +192,22 @@ export default function MessageArea({
           }
         }
       } else if (scrollRef.current) {
-        scrollRef.current.scrollTop = 0;
+        // Previous day's messages may be loaded above — start at the current day.
+        // If the current day has no messages (e.g. today before anyone posts),
+        // anchor to the latest earlier day that does.
+        const container = scrollRef.current;
+        let target = currentDate ? container.querySelector<HTMLElement>(`[data-msg-date="${currentDate}"]`) : null;
+        if (!target && currentDate) {
+          let anchorDay: string | undefined;
+          for (const el of Array.from(container.querySelectorAll<HTMLElement>('[data-msg-date]'))) {
+            const d = el.dataset.msgDate!;
+            if (d <= currentDate) anchorDay = d;
+            else break;
+          }
+          if (anchorDay) target = container.querySelector<HTMLElement>(`[data-msg-date="${anchorDay}"]`);
+        }
+        anchorDateRef.current = target?.dataset.msgDate ?? null;
+        container.scrollTop = target ? target.offsetTop : 0;
       }
     }
 
@@ -111,6 +226,59 @@ export default function MessageArea({
       requestAnimationFrame(() => requestAnimationFrame(doScroll));
     }
   }, [messages, focusedMessageTs]);
+
+  // Scroll-spy: keep the URL and date nav in sync with the day in view
+  function handleScroll() {
+    if (!currentDate || focusedMessageTs) return;
+    const container = scrollRef.current;
+    if (!container) return;
+
+    // The day whose content is at the top of the viewport (small offset for separators).
+    // At the very bottom the top-edge day is misleading (e.g. an empty "today" whose view
+    // ends on the last day with messages) — label the view by the last day instead.
+    const els = Array.from(container.querySelectorAll<HTMLElement>('[data-msg-date]'));
+    const atBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 10;
+    let date: string | undefined;
+    if (atBottom && els.length > 0) {
+      date = els[els.length - 1].dataset.msgDate;
+    } else {
+      const marker = container.scrollTop + 80;
+      for (const el of els) {
+        if (el.offsetTop <= marker) date = el.dataset.msgDate;
+        else break;
+      }
+    }
+
+    if (date && date !== visibleDateRef.current) {
+      visibleDateRef.current = date;
+      setVisibleDate(date);
+      window.history.replaceState(null, '', `/community-stream/${channel.name}/${date}`);
+    }
+
+    // Near an edge: pull in the adjacent day so scrolling never dead-ends
+    if (availableDates && availableDates.length > 0) {
+      const { first, last } = loadedRange.current;
+      if (container.scrollTop < 200 && first) {
+        const idx = availableDates.indexOf(first);
+        if (idx > 0) loadDay(availableDates[idx - 1], 'older');
+      }
+      if (container.scrollHeight - container.scrollTop - container.clientHeight < 200 && last) {
+        const idx = availableDates.indexOf(last);
+        if (idx >= 0 && idx < availableDates.length - 1) loadDay(availableDates[idx + 1], 'newer');
+      }
+    }
+  }
+
+  // Prev/next relative to the day in view (falls back to the server-computed pair)
+  let navPrev = prevDate ?? null;
+  let navNext = nextDate ?? null;
+  if (availableDates && visibleDate) {
+    const idx = availableDates.indexOf(visibleDate);
+    if (idx >= 0) {
+      navPrev = idx > 0 ? availableDates[idx - 1] : null;
+      navNext = idx < availableDates.length - 1 ? availableDates[idx + 1] : null;
+    }
+  }
 
   return (
     <div className="flex-1 flex flex-col min-w-0 bg-white relative">
@@ -137,32 +305,32 @@ export default function MessageArea({
       </div>
 
       {/* Date navigation bar */}
-      {currentDate && (
+      {visibleDate && (
         <div className="flex items-center justify-center gap-2 px-4 h-[40px] border-b border-gray-200 flex-shrink-0 bg-gray-50">
-          {prevDate ? (
+          {navPrev ? (
             <Link
-              href={`/community-stream/${channel.name}/${prevDate}`}
+              href={`/community-stream/${channel.name}/${navPrev}`}
               className="flex items-center gap-1 text-[13px] text-blue-600 hover:text-blue-800 font-medium"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
-              {formatDateNav(prevDate)}
+              {formatDateNav(navPrev)}
             </Link>
           ) : (
             <span className="w-20" />
           )}
-          <span className="text-[13px] font-bold text-[#1D1C1D] px-3">{formatDateNavFull(currentDate)}</span>
-          {nextDate ? (
+          <span className="text-[13px] font-bold text-[#1D1C1D] px-3">{formatDateNavFull(visibleDate)}</span>
+          {navNext ? (
             <Link
-              href={`/community-stream/${channel.name}/${nextDate}`}
+              href={`/community-stream/${channel.name}/${navNext}`}
               className="flex items-center gap-1 text-[13px] text-blue-600 hover:text-blue-800 font-medium"
             >
-              {formatDateNav(nextDate)}
+              {formatDateNav(navNext)}
               <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           ) : (
             <span className="w-20" />
           )}
-          {nextDate && (
+          {navNext && (
             <Link
               href={`/community-stream/${channel.name}`}
               className="text-[13px] text-blue-600 hover:text-blue-800 font-medium ml-2"
@@ -174,7 +342,8 @@ export default function MessageArea({
       )}
 
       {/* Messages */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto relative">
+      {/* overflow-anchor:none — native scroll anchoring would double-compensate our manual prepend adjustment */}
+      <div ref={scrollRef} onScroll={handleScroll} className="flex-1 overflow-y-auto relative [overflow-anchor:none]">
         {messages.length === 0 ? (
           <div className="text-center py-8 text-[13px] text-[#616061]">No messages on this day</div>
         ) : (

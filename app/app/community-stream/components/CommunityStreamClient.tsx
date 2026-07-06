@@ -17,6 +17,7 @@ interface CommunityStreamClientProps {
   currentDate?: string;
   prevDate?: string | null;
   nextDate?: string | null;
+  availableDates?: string[];
 }
 
 export default function CommunityStreamClient({
@@ -29,6 +30,7 @@ export default function CommunityStreamClient({
   currentDate,
   prevDate,
   nextDate,
+  availableDates,
 }: CommunityStreamClientProps) {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
@@ -45,6 +47,7 @@ export default function CommunityStreamClient({
 
       <div className={hasThread && messageTs ? 'hidden md:flex flex-1 min-w-0' : 'flex flex-1 min-w-0'}>
         <MessageArea
+          key={`${channelId}:${currentDate ?? ''}:${messageTs ?? ''}`}
           channel={selectedChannel}
           focusedMessageTs={messageTs}
           onToggleSidebar={() => setIsMobileSidebarOpen(true)}
@@ -52,6 +55,7 @@ export default function CommunityStreamClient({
           currentDate={currentDate}
           prevDate={prevDate}
           nextDate={nextDate}
+          availableDates={availableDates}
         />
       </div>
 
