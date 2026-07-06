@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { refreshCache } from '../../db/cache';
+import { refreshCache, reloadCache } from '../../db/cache';
 import { runSlackSync } from '../../scripts/slack-sync';
 
 let syncing = false;
@@ -14,7 +14,7 @@ export async function POST() {
   // Run sync in the background — don't block the response
   syncing = true;
   runSlackSync()
-    .then(() => refreshCache())
+    .then(({ deleted }) => (deleted > 0 ? reloadCache() : refreshCache()))
     .catch((err) => console.error('Background sync failed:', err))
     .finally(() => {
       syncing = false;

@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import Footer from '@components/Footer';
 import Header from '@components/Header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@components/ui/card';
+import constants from '@constants';
 import DependenciesCard from '@mcpCatalog/components/DependenciesCard';
 import FrameworkCard from '@mcpCatalog/components/FrameworkCard';
 import GitHubMetricsCard from '@mcpCatalog/components/GitHubMetricsCard';
@@ -75,11 +76,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: description || `${serverName} MCP server for AI agents`,
       url: mcpCatalogDetailPageUrl,
       type: 'article',
+      images: [{ url: constants.website.urls.logoAbsoluteUrl, width: 1200, height: 630 }],
     },
     twitter: {
       card: 'summary',
       title: `${serverName} MCP Server`,
       description: description || `Quality score: ${qualityScore.total}/100`,
+      images: [constants.website.urls.logoAbsoluteUrl],
     },
     alternates: {
       canonical: mcpCatalogDetailPageUrl,

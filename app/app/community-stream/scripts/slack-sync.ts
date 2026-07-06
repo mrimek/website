@@ -1,5 +1,5 @@
 import { WebClient } from '@slack/web-api';
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNull } from 'drizzle-orm';
 
 import { getDb } from '../db/connection';
 import { slackChannels, slackMessages, slackUsers, syncState } from '../db/schema';
@@ -159,24 +159,39 @@ async function syncChannelMessages(
   const [state] = await db.select().from(syncState).where(eq(syncState.channelId, channelId));
 
   let totalNew = 0;
+  let deleted = 0;
   if (state?.newestTs) {
     totalNew += await fetchMessages(slack, db, channelId, { oldest: state.newestTs });
   } else {
     totalNew += await fetchMessages(slack, db, channelId, {});
   }
 
-  // Re-fetch recent messages (last 30 days) to pick up updated reply counts and new thread replies
-  // for messages that were synced before any replies were added
+  // Re-fetch recent messages (last 30 days) to pick up updated reply counts, new thread
+  // replies, and messages deleted in Slack
   if (state?.newestTs) {
     const oneMonthAgo = String(Date.now() / 1000 - 30 * 86400);
-    await refreshRecentThreads(slack, db, channelId, oneMonthAgo);
+    deleted += await refreshRecentMessages(slack, db, channelId, oneMonthAgo);
   }
 
-  console.log(`  Synced ${totalNew} new messages for #${channelName}`);
+  console.log(`  Synced ${totalNew} new messages for #${channelName}${deleted > 0 ? `, removed ${deleted}` : ''}`);
+  return deleted;
 }
 
-async function refreshRecentThreads(slack: WebClient, db: ReturnType<typeof getDb>, channelId: string, oldest: string) {
+/**
+ * Re-scan the recent window: refresh changed threads and remove messages that were
+ * deleted in Slack (absent from history, or tombstoned parents). Returns how many
+ * rows were deleted.
+ */
+async function refreshRecentMessages(
+  slack: WebClient,
+  db: ReturnType<typeof getDb>,
+  channelId: string,
+  oldest: string
+): Promise<number> {
   let cursor: string | undefined;
+  let deleted = 0;
+  // Every top-level ts Slack still knows about in the window (any subtype except tombstone)
+  const presentTs = new Set<string>();
 
   do {
     const result = await slack.conversations.history({
@@ -187,7 +202,12 @@ async function refreshRecentThreads(slack: WebClient, db: ReturnType<typeof getD
     });
 
     const messages = result.messages || [];
-    const threadedMsgs = messages.filter((m) => m.ts && m.reply_count && m.reply_count > 0);
+    for (const m of messages) {
+      if (m.ts && m.subtype !== 'tombstone') presentTs.add(m.ts);
+    }
+    const threadedMsgs = messages.filter(
+      (m) => m.ts && m.subtype !== 'tombstone' && m.reply_count && m.reply_count > 0
+    );
 
     if (threadedMsgs.length > 0) {
       // Batch-read existing reply counts to skip unchanged threads
@@ -215,14 +235,40 @@ async function refreshRecentThreads(slack: WebClient, db: ReturnType<typeof getD
           })
           .where(eq(slackMessages.id, id));
 
-        // Fetch thread replies (upserts, so safe to re-run)
-        await fetchThreadReplies(slack, db, channelId, msg.ts!);
+        // Fetch thread replies (upserts + prunes deleted ones, so safe to re-run)
+        deleted += await fetchThreadReplies(slack, db, channelId, msg.ts!);
       }
     }
 
     cursor = result.response_metadata?.next_cursor || undefined;
     if (cursor) await sleep(500);
   } while (cursor);
+
+  // Remove top-level messages in the window that no longer exist in Slack,
+  // along with their thread replies.
+  const dbRows = await db
+    .select({ id: slackMessages.id, ts: slackMessages.ts })
+    .from(slackMessages)
+    .where(and(eq(slackMessages.channelId, channelId), isNull(slackMessages.threadTs), gt(slackMessages.ts, oldest)));
+  const goneParents = dbRows.filter((r) => !presentTs.has(r.ts));
+
+  if (goneParents.length > 0) {
+    const goneTs = goneParents.map((r) => r.ts);
+    const goneReplies = await db
+      .delete(slackMessages)
+      .where(and(eq(slackMessages.channelId, channelId), inArray(slackMessages.threadTs, goneTs)))
+      .returning({ id: slackMessages.id });
+    await db.delete(slackMessages).where(
+      inArray(
+        slackMessages.id,
+        goneParents.map((r) => r.id)
+      )
+    );
+    deleted += goneParents.length + goneReplies.length;
+    console.log(`  Removed ${goneParents.length} deleted messages (+${goneReplies.length} orphaned replies)`);
+  }
+
+  return deleted;
 }
 
 async function fetchMessages(
@@ -326,6 +372,10 @@ async function fetchMessages(
   return total;
 }
 
+/**
+ * Upsert all replies of a thread and prune DB replies that were deleted in Slack.
+ * Returns the number of deleted rows.
+ */
 async function fetchThreadReplies(
   slack: WebClient,
   db: ReturnType<typeof getDb>,
@@ -333,12 +383,13 @@ async function fetchThreadReplies(
   threadTs: string
 ): Promise<number> {
   let cursor: string | undefined;
-  let count = 0;
+  const presentTs = new Set<string>();
 
   do {
     const result = await slack.conversations.replies({ channel: channelId, ts: threadTs, limit: 200, cursor });
     const messages = result.messages || [];
     const replies = messages.filter((msg) => msg.ts && msg.ts !== threadTs);
+    for (const msg of replies) presentTs.add(msg.ts!);
 
     await Promise.all(
       replies.map((msg) => {
@@ -372,16 +423,34 @@ async function fetchThreadReplies(
           });
       })
     );
-    count += replies.length;
 
     cursor = result.response_metadata?.next_cursor || undefined;
   } while (cursor);
 
-  return count;
+  // Prune replies that were deleted in Slack
+  const dbReplies = await db
+    .select({ id: slackMessages.id, ts: slackMessages.ts })
+    .from(slackMessages)
+    .where(and(eq(slackMessages.channelId, channelId), eq(slackMessages.threadTs, threadTs)));
+  const goneReplies = dbReplies.filter((r) => !presentTs.has(r.ts));
+  if (goneReplies.length > 0) {
+    await db.delete(slackMessages).where(
+      inArray(
+        slackMessages.id,
+        goneReplies.map((r) => r.id)
+      )
+    );
+  }
+
+  return goneReplies.length;
 }
 
-/** Run a full incremental Slack sync. Importable from other modules. */
-export async function runSlackSync(): Promise<void> {
+/**
+ * Run a full incremental Slack sync. Importable from other modules.
+ * Returns the number of rows deleted (messages removed in Slack) so callers
+ * can decide whether an incremental cache refresh is sufficient.
+ */
+export async function runSlackSync(): Promise<{ deleted: number }> {
   const slack = new WebClient(process.env.SLACK_BOT_TOKEN);
   const db = getDb();
   const channels = {
@@ -391,10 +460,12 @@ export async function runSlackSync(): Promise<void> {
   console.log('Starting Slack sync...');
   await syncUsers(slack, db);
   await syncChannelInfo(slack, db, channels);
+  let deleted = 0;
   for (const [name, channelId] of Object.entries(channels)) {
-    await syncChannelMessages(slack, db, name, channelId);
+    deleted += await syncChannelMessages(slack, db, name, channelId);
   }
   console.log('Sync complete!');
+  return { deleted };
 }
 
 // Run directly when executed as a script

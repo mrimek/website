@@ -179,7 +179,6 @@ export default {
       teamPhotoRelativeUrl: TEAM_PHOTO_RELATIVE_URL,
       teamPhotoAbsoluteUrl: TEAM_PHOTO_ABSOLUTE_URL,
       about: `${WEBSITE_BASE_URL}/about`,
-      stateOfMcp: `${WEBSITE_BASE_URL}/state-of-mcp`,
     },
     structuredData: Object.values(PEOPLE),
     keywords: [

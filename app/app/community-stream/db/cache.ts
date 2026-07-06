@@ -17,6 +17,7 @@ interface CacheData {
   loadedAt: number;
 }
 
+// Module-level singleton; reset whenever this file re-evaluates (dev HMR) or the process restarts.
 let cache: CacheData | null = null;
 let syncTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -128,8 +129,13 @@ async function incrementalRefresh(): Promise<void> {
 async function backgroundSync() {
   try {
     const { runSlackSync } = await import('../scripts/slack-sync');
-    await runSlackSync();
-    await incrementalRefresh();
+    const { deleted } = await runSlackSync();
+    if (deleted > 0) {
+      // Incremental refresh only merges — a full reload is needed to drop deleted rows
+      cache = await loadFromDb();
+    } else {
+      await incrementalRefresh();
+    }
     console.log('[sync] Background sync + cache refresh done');
   } catch (e) {
     console.error('[sync] Background sync failed:', e);
@@ -170,6 +176,11 @@ async function getCache(): Promise<CacheData> {
 
 export async function refreshCache(): Promise<void> {
   await incrementalRefresh();
+}
+
+/** Full reload from DB — required to drop rows deleted in Slack (incremental refresh only merges). */
+export async function reloadCache(): Promise<void> {
+  cache = await loadFromDb();
 }
 
 // --- Cached query helpers ---

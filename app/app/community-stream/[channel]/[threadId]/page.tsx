@@ -2,7 +2,6 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import CommunityStreamClient from '../../components/CommunityStreamClient';
-import ServerMessages from '../../components/ServerMessages';
 import {
   cachedGetAvailableDates,
   cachedGetChannels,
@@ -153,7 +152,6 @@ async function renderDatePage(
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-      <ServerMessages messages={rawMessages} users={rawUsers} channelName={channel} />
       <CommunityStreamClient
         channels={channels}
         channelId={ch.id}
@@ -232,7 +230,6 @@ async function renderThreadPage(
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-      <ServerMessages messages={[msg, ...rawReplies]} users={rawUsers} channelName={channel} />
       <CommunityStreamClient
         channels={channels}
         channelId={ch.id}

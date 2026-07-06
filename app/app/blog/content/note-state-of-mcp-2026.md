@@ -71,4 +71,4 @@ Speculation, clearly labeled as such:
 
 MCP in November 2024 was a clever idea with a half-dozen example servers. The state of MCP in May 2026 is the connective tissue of a real ecosystem: about 900 catalog entries, a converged auth story, and a clear set of remaining gaps. The protocol earned that growth. Now it has to earn the next layer.
 
-For the live numbers, see [State of MCP](/state-of-mcp), which is updated continuously rather than once a year.
+For the live numbers, see the [MCP catalog](/mcp-catalog), which is updated continuously rather than once a year.

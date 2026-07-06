@@ -23,7 +23,7 @@ This note is that lookup table. It covers what shipped in each MCP spec version,
 
 **Early 2026. Enterprise-Managed Authorization extension.** The MCP spec gained an [enterprise-managed authorization](https://modelcontextprotocol.io/extensions/auth/enterprise-managed-authorization) extension built on the Identity Assertion JWT Authorization Grant (ID-JAG, [draft-ietf-oauth-identity-assertion-authz-grant](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant)). When EMA landed, enterprises gained a clean way to grant per-server access without driving an interactive consent flow inside every MCP client. Part 3 of the auth series, [why this matters for remote MCP in the enterprise](/blog/enterprise-managed-authorization-mcp), covers the full flow.
 
-For a broader view of where the ecosystem is right now, see [State of MCP](/state-of-mcp).
+For a broader view of where the ecosystem is right now, see the [state of MCP, mid-2026 snapshot](/blog/state-of-mcp-2026).
 
 ## What broke each time across MCP spec versions
 

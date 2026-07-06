@@ -7,18 +7,14 @@ import { generateMcpCatalogDetailPageUrl } from '@mcpCatalog/lib/urls';
 
 import { getAllPosts } from './blog/utils';
 import { cachedGetAvailableDates, cachedGetChannels, cachedGetThreadsForSitemap } from './community-stream/db/cache';
+import { getAllDocs } from './docs/utils';
 
 const MIN_CATALOG_QUALITY_FOR_INDEX = 40;
 
 // Regenerate sitemap every 10 minutes
 export const revalidate = 600;
 
-const {
-  base: websiteBaseUrl,
-  mcpCatalog: websiteMcpCatalogUrl,
-  about: websiteAboutUrl,
-  stateOfMcp: websiteStateOfMcpUrl,
-} = constants.website.urls;
+const { base: websiteBaseUrl, mcpCatalog: websiteMcpCatalogUrl, about: websiteAboutUrl } = constants.website.urls;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const servers = loadServers();
@@ -28,11 +24,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: websiteBaseUrl, lastModified: new Date() },
     { url: websiteMcpCatalogUrl, lastModified: new Date() },
     { url: websiteAboutUrl, lastModified: new Date() },
-    { url: websiteStateOfMcpUrl, lastModified: new Date() },
     { url: `${websiteBaseUrl}/blog`, lastModified: new Date() },
     { url: `${websiteBaseUrl}/careers`, lastModified: new Date() },
-    { url: `${websiteBaseUrl}/community-stream`, lastModified: new Date() },
+    // /community-stream and /docs are redirect-only routes; list their destinations instead.
+    { url: `${websiteBaseUrl}/community-stream/general`, lastModified: new Date() },
+    { url: `${websiteBaseUrl}/privacy`, lastModified: new Date() },
+    { url: `${websiteBaseUrl}/terms`, lastModified: new Date() },
   ];
+
+  const docPages: MetadataRoute.Sitemap = getAllDocs().map((doc) => ({
+    url: `${websiteBaseUrl}/docs/${doc.slug}`,
+    lastModified: doc.lastUpdated ? new Date(doc.lastUpdated) : new Date(),
+  }));
 
   const blogPages: MetadataRoute.Sitemap = posts.map((post) => ({
     url: `${websiteBaseUrl}/blog/${post.slug}`,
@@ -72,5 +75,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // DB may not be available at build time
   }
 
-  return [...staticPages, ...blogPages, ...serverPages, ...communityPages];
+  return [...staticPages, ...docPages, ...blogPages, ...serverPages, ...communityPages];
 }

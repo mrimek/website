@@ -87,6 +87,13 @@ export const oldLinksRedirects = [
     permanent: true,
   },
 
+  // /state-of-mcp page was removed; the blog snapshot is the closest equivalent.
+  {
+    source: '/state-of-mcp',
+    destination: '/blog/state-of-mcp-2026',
+    permanent: true,
+  },
+
   // Slack channels #social and #development were deleted; only #general remains.
   {
     source: '/community-stream/social/:path*',

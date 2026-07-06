@@ -13,6 +13,9 @@ import { formatDateShort, getAllPosts, getPostBySlug } from '../utils';
 
 const {
   company: { name: companyName },
+  website: {
+    urls: { logoAbsoluteUrl },
+  },
 } = constants;
 
 type Props = {
@@ -45,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'article',
       publishedTime: post.date,
       authors: [post.author],
-      images: absoluteImage ? [{ url: absoluteImage, width: 1200, height: 630 }] : undefined,
+      images: [{ url: absoluteImage ?? logoAbsoluteUrl, width: 1200, height: 630 }],
     },
     alternates: {
       canonical: `https://archestra.ai/blog/${slug}`,

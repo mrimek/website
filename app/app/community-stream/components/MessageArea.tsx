@@ -168,8 +168,20 @@ export default function MessageArea({
     }
 
     fillViewport();
+
+    // Re-check when the container or its content changes size — the mount-time check
+    // can run before layout settles (fonts, footer) and wrongly conclude we're done.
+    let resizeObserver: ResizeObserver | undefined;
+    const container = scrollRef.current;
+    if (container && typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => fillViewport());
+      resizeObserver.observe(container);
+      if (container.firstElementChild) resizeObserver.observe(container.firstElementChild);
+    }
+
     return () => {
       cancelled = true;
+      resizeObserver?.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages, availableDates]);
