@@ -2,7 +2,7 @@
 title: 'New: Skills and Code Execution'
 date: '2026-07-06'
 author: 'Joey Orlando'
-description: 'Archestra 1.3 "Lira" brings Skills to the platform: a central catalog, sandboxed code execution, and governance.'
+description: 'Archestra 1.3 "Lyra" brings Skills to the platform: a central catalog, sandboxed code execution, and governance.'
 image: '/blog/2026-07-06-new-in-archestra-1-3-skill.webp'
 ---
 
@@ -10,7 +10,7 @@ Anthropic introduced "Skills" last year, and they immediately took off in the pe
 
 Companies ended up with silos: amazing skills distributed across developer machines, and GitHub repositories with no promotion mechanisms, no governance, and limited visibility.
 
-Archestra 1.3 "Lira" is our answer: **skills, centralized across your enterprise** 🎉
+Archestra 1.3 "Lyra" is our answer: **skills, centralized across your enterprise** 🎉
 
 <div class="grid gap-4 sm:grid-cols-2">
   <img src="/blog/2026-07-06-new-in-archestra-1-3-skill-chat.webp" alt="A skill running in chat: the agent loads the GIF-creator skill and executes its code in the sandbox" />
@@ -53,7 +53,7 @@ The last bit is where we spent most of the time: skills locked inside Archestra 
 
 <iframe class="w-full aspect-video rounded-lg my-8" src="https://www.youtube.com/embed/U1SlCEnAxVA" title="Skills and Code Execution in Archestra 1.3" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
-Archestra 1.3 "Lira" is out today — [update to the latest version](https://archestra.ai/docs/platform-deployment) and skills are there: import one from GitHub, or start from a blank SKILL.md.
+Archestra 1.3 "Lyra" is out today — [update to the latest version](https://archestra.ai/docs/platform-deployment) and skills are there: import one from GitHub, or start from a blank SKILL.md.
 
 - [Agent Skills](https://archestra.ai/docs/platform-agent-skills)
 - [Sharing Skills](https://archestra.ai/docs/platform-agent-skills-sharing)
