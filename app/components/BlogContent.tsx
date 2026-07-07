@@ -61,7 +61,7 @@ export default function BlogContent({ content }: BlogContentProps) {
         remarkPlugins={[remarkGfm, remarkBreaks]}
         rehypePlugins={[rehypeHighlight, rehypeRaw, rehypeSlug]}
         components={{
-          p: ({ node, ...props }) => <div {...props} className="text-lg text-gray-700 leading-relaxed mb-6" />,
+          p: ({ node, ...props }) => <div {...props} className="text-lg text-gray-800 leading-relaxed mb-6" />,
           h1: ({ node, children, ...props }) => {
             const id = props.id || '';
             return (
@@ -127,7 +127,7 @@ export default function BlogContent({ content }: BlogContentProps) {
           },
           ul: ({ node, ...props }) => <ul {...props} className="list-disc list-inside mb-6 space-y-2 pl-4" />,
           ol: ({ node, ...props }) => <ol {...props} className="list-decimal list-inside mb-6 space-y-2 pl-4" />,
-          li: ({ node, ...props }) => <li {...props} className="text-lg text-gray-700 leading-relaxed" />,
+          li: ({ node, ...props }) => <li {...props} className="text-lg text-gray-800 leading-relaxed" />,
           a: ({ node, href, ...props }) => {
             const isExternal = href && (href.startsWith('http://') || href.startsWith('https://'));
             const isSameDomain =

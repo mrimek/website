@@ -1,5 +1,6 @@
 import 'highlight.js/styles/github.css';
 import { Metadata } from 'next';
+import { Inter } from 'next/font/google';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
@@ -10,6 +11,11 @@ import Header from '@components/Header';
 import constants from '@constants';
 
 import { formatDateShort, getAllPosts, getPostBySlug } from '../utils';
+
+// Long-form body copy uses regular Inter with normal tracking: the site-wide
+// Inter Tight + negative letter-spacing is a display setup and hurts
+// readability at paragraph sizes.
+const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'] });
 
 const {
   company: { name: companyName },
@@ -118,16 +124,6 @@ export default async function BlogPostPage({ params }: Props) {
       <Header />
 
       <main className="flex-1 relative flex flex-col bg-[#fafafa] overflow-hidden">
-        <div
-          className="absolute inset-0 z-0 pointer-events-none opacity-60"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(0,0,0,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.08) 1px, transparent 1px)',
-            backgroundSize: '80px 80px',
-            backgroundRepeat: 'repeat',
-          }}
-        />
-
         <div className="container relative z-10 px-4 md:px-6 py-16 max-w-4xl mx-auto">
           <article className="text-center">
             <header className="mb-16">
@@ -191,7 +187,7 @@ export default async function BlogPostPage({ params }: Props) {
               <p className="text-gray-900 font-medium">{post.author}</p>
             </div>
 
-            <div className="max-w-3xl mx-auto text-left">
+            <div className={`max-w-3xl mx-auto text-left tracking-normal ${inter.className}`}>
               <BlogContent content={post.content} />
               {post.author.trim() !== 'Mack Chi' && (
                 <aside className="mt-12 rounded-xl border border-gray-300 bg-gray-200 p-6 text-lg leading-relaxed text-gray-700">
