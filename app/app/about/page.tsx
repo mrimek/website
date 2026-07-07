@@ -23,6 +23,7 @@ const {
       alexander: ALEXANDER,
       arseny: ARSENY,
       margaret: MARGARET,
+      mark: MARK,
     },
   },
 } = constants;
@@ -330,6 +331,38 @@ export default function AboutPage() {
                   <div className="flex justify-center gap-3 mt-3">
                     <a
                       href={MARGARET.sameAs}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-gray-500 hover:text-blue-600 transition-colors"
+                    >
+                      <LinkedInIcon size={20} />
+                    </a>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* mark */}
+              <Card className="border-2 hover:border-purple-200 transition-colors">
+                <CardContent className="p-6 text-left">
+                  <div className="flex justify-center mb-4">
+                    <Image
+                      src="/team/mark.jpeg"
+                      alt={MARK.name}
+                      width={150}
+                      height={150}
+                      className="rounded-full object-cover"
+                    />
+                  </div>
+                  <h3 className="font-bold text-xl mb-2">{MARK.name}</h3>
+                  <p className="text-gray-700 font-medium mb-1">{MARK.jobTitle}</p>
+                  <p className="text-gray-500 text-sm mb-3">
+                    {MARK.address.addressLocality}, {MARK.address.addressCountry}
+                  </p>
+                  <p className="text-gray-700 text-sm leading-relaxed mb-4">{MARK.description}</p>
+                  <EmailCodePanel email="abalashov@archestra.ai" />
+                  <div className="flex justify-center gap-3 mt-3">
+                    <a
+                      href={MARK.sameAs}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-gray-500 hover:text-blue-600 transition-colors"

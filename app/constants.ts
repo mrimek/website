@@ -133,6 +133,24 @@ const MARGARET = {
     'Previously spent nearly five years at Metabase building developer marketing programs and partnerships, and co-founded a hardware startup. Works at the intersection of open source, AI infrastructure, and developer communities.',
 };
 
+const MARK = {
+  '@type': 'Person',
+  name: 'Mark Novikov',
+  jobTitle: 'Member of Technical Staff',
+  worksFor: {
+    '@type': 'Organization',
+    name: COMPANY_NAME,
+  },
+  sameAs: 'https://www.linkedin.com/in/piercypixel/',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Yerevan',
+    addressCountry: 'Armenia',
+  },
+  description:
+    'Over a decade of engineering experience. Most recently worked on cloud control plane provisioning serverless Postgres databases at Neon (acquired by Databricks).',
+};
+
 const PEOPLE = {
   matvey: MATVEY,
   ildar: ILDAR,
@@ -141,6 +159,7 @@ const PEOPLE = {
   alexander: ALEXANDER,
   arseny: ARSENY,
   margaret: MARGARET,
+  mark: MARK,
 };
 
 // GitHub constants
