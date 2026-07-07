@@ -8,7 +8,7 @@ image: '/blog/2026-07-07-new-connect-claude-code-desktop.webp'
 
 We're engineers: we know the pain of convincing even 10 people to update their configs. Route traffic through the LLM Gateway, connect the MCP Gateway, install shared Skills — every one of those is a config edit nobody gets around to.
 
-That's why we built a self-serve Connect page, out today in Archestra 1.3.2 "Lyra" (yes, we wanted it in yesterday's release, but...):
+That's why we built a self-serve Connect page, out today in Archestra 1.3.3 "Lyra" (yes, we wanted it in yesterday's release, but...):
 
 1. **Engineers** run one command to connect Claude/Codex/Whatever to the gateways and the Skill catalog.
 2. **Management** gets logs, traces, metrics, cost tracking, and governance.
@@ -32,7 +32,7 @@ Here's what the script does for Claude Code (the other clients follow the same p
 
 ## Getting started
 
-Archestra 1.3.2 "Lyra" is out today — [update to 1.3.2 or newer](https://archestra.ai/docs/platform-deployment), open the Connect page, choose the client, pick subscription or key, run the command or import the file.
+Archestra 1.3.3 "Lyra" is out today — [update to 1.3.3 or newer](https://archestra.ai/docs/platform-deployment), open the Connect page, choose the client, pick subscription or key, run the command or import the file.
 
 <iframe class="w-full aspect-video rounded-lg my-8" src="https://www.youtube.com/embed/OVgmqsvypVs" title="Connecting Claude Code to Archestra in one step" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
