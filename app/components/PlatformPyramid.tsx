@@ -30,6 +30,15 @@ const ROWS: PyramidBox[][] = [
   ],
 ];
 
+/** Flattened box labels in row-major (top-to-bottom, left-to-right) order */
+export const PYRAMID_ITEMS = ROWS.flatMap((row) => row.map((box) => box.label));
+
+/** Flat index of the first box in each row */
+const ROW_OFFSETS = ROWS.reduce<number[]>((acc, row, i) => {
+  acc.push(i === 0 ? 0 : acc[i - 1] + ROWS[i - 1].length);
+  return acc;
+}, []);
+
 /**
  * Hand-drawn look: every box gets slightly irregular corner radii (the classic
  * "wobbly ink" trick) plus a second, offset outline pass — like a marker
@@ -47,7 +56,15 @@ function tilt(row: number, col: number): number {
   return sign * (0.2 + ((row * 2 + col) % 3) * 0.15);
 }
 
-export default function PlatformPyramid() {
+interface PlatformPyramidProps {
+  /**
+   * Flat index (row-major) of the currently highlighted box, or null for the
+   * default state. When set, all other boxes dim.
+   */
+  activeIndex?: number | null;
+}
+
+export default function PlatformPyramid({ activeIndex = null }: PlatformPyramidProps) {
   return (
     <div
       role="img"
@@ -87,10 +104,13 @@ export default function PlatformPyramid() {
             <div key={r} className="pyr-row" style={{ animationDelay: `${140 + r * 130}ms` }}>
               {row.map((box, c) => {
                 const [fillRadius, strokeRadius] = RADII[(r * 2 + c) % 3];
+                const flat = ROW_OFFSETS[r] + c;
+                const isActive = activeIndex === flat;
+                const isDim = activeIndex != null && !isActive;
                 return (
                   <div
                     key={box.label}
-                    className={`pyr-box${box.accent ? ' pyr-box-accent' : ''}`}
+                    className={`pyr-box${box.accent ? ' pyr-box-accent' : ''}${isActive ? ' pyr-box-active' : ''}${isDim ? ' pyr-dim' : ''}`}
                     style={{
                       width: `${box.width}%`,
                       transform: `rotate(${tilt(r, c)}deg)`,
@@ -201,9 +221,28 @@ export default function PlatformPyramid() {
           min-width: max-content;
           padding: 0.62em 1.1em;
           text-align: center;
-          transition: translate 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+          transition:
+            translate 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+            scale 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.45s ease,
+            filter 0.45s ease;
           font-size: 14px;
           font-size: clamp(9.5px, 2.25cqw, 18px);
+        }
+        .pyr-dim {
+          opacity: 0.3;
+          filter: saturate(0.5);
+        }
+        .pyr-box-active {
+          scale: 1.08;
+          z-index: 2;
+        }
+        .pyr-box-active .pyr-fill {
+          background: #0d9488;
+          box-shadow: 0 16px 30px -12px rgba(13, 148, 136, 0.65);
+        }
+        .pyr-box-active .pyr-stroke {
+          border-color: rgba(11, 124, 114, 0.9);
         }
         .pyr-box:hover {
           translate: 0 -3px;

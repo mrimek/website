@@ -1,114 +1,20 @@
 'use client';
 
-import { Calendar } from 'lucide-react';
 import Image from 'next/image';
-import { usePostHog } from 'posthog-js/react';
 
-import { GitHubIcon } from '@components/BrandIcons';
 import Footer from '@components/Footer';
 import Header from '@components/Header';
-import PlatformPyramid from '@components/PlatformPyramid';
+import HeroWalkthrough from '@components/HeroWalkthrough';
 import QuickStartBlock from '@components/QuickStartBlock';
 
 export default function HomePage() {
-  const phClient = usePostHog();
-
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
 
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="flex min-h-screen -mt-16 items-center py-12 lg:py-20 relative bg-[#fafafa] overflow-hidden">
-          {/* Grid background — hairline lines, radial mask */}
-          <div
-            className="absolute inset-0 pointer-events-none opacity-60"
-            style={{
-              backgroundImage:
-                'linear-gradient(to right, rgba(0,0,0,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.08) 1px, transparent 1px)',
-              backgroundSize: '80px 80px',
-              WebkitMaskImage: 'radial-gradient(ellipse 80% 60% at 50% 30%, black, transparent)',
-              maskImage: 'radial-gradient(ellipse 80% 60% at 50% 30%, black, transparent)',
-            }}
-          ></div>
-          {/* Soft teal glow behind the heading */}
-          <div
-            className="absolute pointer-events-none -top-24 -left-32 h-[420px] w-[560px] rounded-full opacity-50 blur-3xl"
-            style={{ background: 'radial-gradient(closest-side, rgba(13,148,136,0.12), transparent)' }}
-          ></div>
-
-          <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-14 relative">
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-10 lg:gap-16">
-              {/* Left: Heading */}
-              <div className="text-center lg:text-left min-w-0">
-                <h1
-                  className="font-bold m-0"
-                  style={{
-                    fontSize: 'clamp(28px, 3.4vw, 48px)',
-                    lineHeight: 1.1,
-                    letterSpacing: '-0.03em',
-                    textWrap: 'balance',
-                  }}
-                >
-                  <span className="text-gray-400 font-semibold">Building an AI platform is hard.</span>{' '}
-                  <span className="text-gray-950">
-                    We{' '}
-                    <span
-                      style={{
-                        backgroundImage: 'linear-gradient(#0d9488, #0d9488)',
-                        backgroundRepeat: 'no-repeat',
-                        backgroundPosition: '0 95%',
-                        backgroundSize: '100% 6px',
-                        paddingBottom: '2px',
-                      }}
-                    >
-                      did it for you
-                    </span>
-                    .
-                  </span>
-                </h1>
-                <p className="mt-4 text-lg text-gray-600 max-w-md mx-auto lg:mx-0">
-                  Open source, self-hosted, tested with Fortune&nbsp;50s.
-                </p>
-                <div className="mt-7 flex flex-wrap justify-center lg:justify-start gap-3">
-                  <a
-                    href="https://github.com/archestra-ai/archestra"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() =>
-                      phClient?.capture('hero_cta_clicked', {
-                        label: 'self_host_for_free',
-                        destination: 'github_repo',
-                      })
-                    }
-                    className="inline-flex items-center gap-2.5 px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg transition-colors shadow-lg shadow-teal-600/25 text-base"
-                  >
-                    <GitHubIcon className="w-5 h-5" />
-                    Self-Host for Free
-                  </a>
-                  <a
-                    href="https://archestra.ai/book-demo"
-                    onClick={() =>
-                      phClient?.capture('hero_cta_clicked', {
-                        label: 'book_demo',
-                        destination: 'book_demo',
-                      })
-                    }
-                    className="inline-flex items-center gap-2.5 px-6 py-3 bg-white hover:bg-gray-50 text-gray-900 font-semibold rounded-lg border border-gray-300 transition-colors shadow-sm text-base"
-                  >
-                    <Calendar className="w-5 h-5" />
-                    Book demo
-                  </a>
-                </div>
-              </div>
-
-              {/* Right: Platform Architecture Diagram */}
-              <div className="w-full min-w-0">
-                <PlatformPyramid />
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* Hero Section — scroll-driven platform walkthrough */}
+        <HeroWalkthrough />
 
         {/* Testimonial Section */}
         <section className="py-24 bg-white">
