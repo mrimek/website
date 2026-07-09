@@ -65,7 +65,7 @@ export const oldLinksRedirects = [
   },
   {
     source: '/platform-knowledge-connectors',
-    destination: '/docs/platform-knowledge-connectors',
+    destination: '/docs/platform-knowledge',
     permanent: true,
   },
   {
@@ -74,8 +74,49 @@ export const oldLinksRedirects = [
     permanent: true,
   },
   {
+    // platform-knowledge-architecture was deleted in archestra-ai/archestra#6337
+    // (see knowledge-consolidation block below); point straight at the final page.
     source: '/docs/platform-knowledge-sync-internals',
-    destination: '/docs/platform-knowledge-architecture',
+    destination: '/docs/platform-knowledge',
+    permanent: true,
+  },
+
+  // Docs restructure in archestra-ai/archestra#6337 removed several standalone
+  // security pages (folded into the guardrails / built-in-subagents pages) and
+  // consolidated the knowledge pages into a single platform-knowledge page.
+  {
+    source: '/docs/platform-lethal-trifecta',
+    destination: '/docs/platform-ai-tool-guardrails#the-lethal-trifecta',
+    permanent: true,
+  },
+  {
+    source: '/docs/platform-dual-llm',
+    destination: '/docs/platform-built-in-subagents#dual-llm-agent',
+    permanent: true,
+  },
+  {
+    source: '/docs/platform-built-in-agents-policy-config',
+    destination: '/docs/platform-built-in-subagents#policy-configuration-subagent',
+    permanent: true,
+  },
+  {
+    source: '/docs/platform-security-concepts',
+    destination: '/docs/platform-ai-tool-guardrails',
+    permanent: true,
+  },
+  {
+    source: '/docs/platform-knowledge-architecture',
+    destination: '/docs/platform-knowledge',
+    permanent: true,
+  },
+  {
+    source: '/docs/platform-knowledge-bases',
+    destination: '/docs/platform-knowledge',
+    permanent: true,
+  },
+  {
+    source: '/docs/platform-knowledge-connectors',
+    destination: '/docs/platform-knowledge',
     permanent: true,
   },
 
