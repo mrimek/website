@@ -62,13 +62,61 @@ interface PlatformPyramidProps {
    * default state. When set, all other boxes dim.
    */
   activeIndex?: number | null;
+  /**
+   * When provided, boxes render as buttons and clicking one reports its flat
+   * index (row-major) — the walkthrough uses this to scroll to the step.
+   */
+  onSelect?: (index: number) => void;
+  /**
+   * Community size for the foundational line under the pyramid. Renders only
+   * when set.
+   */
+  community?: { members: string };
 }
 
-export default function PlatformPyramid({ activeIndex = null }: PlatformPyramidProps) {
+function FoundationTileInner({ community }: { community: NonNullable<PlatformPyramidProps['community']> }) {
+  return (
+    <div className="pyr-row" style={{ animationDelay: `${140 + ROWS.length * 130}ms` }}>
+      <div className="pyr-foundation" style={{ transform: 'rotate(0.15deg)' }}>
+        + Open Source Community of {community.members} members
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Foundation tile rendered standalone, outside the pyramid — e.g. below the
+ * "Your Infrastructure" frame in the walkthrough. Relies on a PlatformPyramid
+ * being on the page for the shared .pyr-* styles.
+ */
+export function FoundationTile({
+  community,
+  className,
+  style,
+}: {
+  community: NonNullable<PlatformPyramidProps['community']>;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   return (
     <div
-      role="img"
-      aria-label="Archestra platform stack: Agentic Chat, Apps & Skills, and Projects for non-technical users, Agent Runtime, MCP Orchestrator, RAG, LLM & MCP Proxies, Security & Guardrails, and Observability & Cost Tracking for technical users"
+      className={`${kalam.className} ${className ?? ''}`}
+      style={{ containerType: 'inline-size', ...style } as React.CSSProperties}
+    >
+      <FoundationTileInner community={community} />
+    </div>
+  );
+}
+
+export default function PlatformPyramid({ activeIndex = null, onSelect, community }: PlatformPyramidProps) {
+  return (
+    <div
+      role={onSelect ? undefined : 'img'}
+      aria-label={
+        onSelect
+          ? undefined
+          : 'Archestra platform stack: Agentic Chat, Apps & Skills, and Projects for non-technical users, Agent Runtime, MCP Orchestrator, RAG, LLM & MCP Proxies, Security & Guardrails, and Observability & Cost Tracking for technical users'
+      }
       className={`${kalam.className} pyr-card relative w-full`}
     >
       <div className="pyr-inner">
@@ -106,11 +154,13 @@ export default function PlatformPyramid({ activeIndex = null }: PlatformPyramidP
                 const [fillRadius, strokeRadius] = RADII[(r * 2 + c) % 3];
                 const flat = ROW_OFFSETS[r] + c;
                 const isActive = activeIndex === flat;
-                const isDim = activeIndex != null && !isActive;
+                const Box = onSelect ? 'button' : 'div';
                 return (
-                  <div
+                  <Box
                     key={box.label}
-                    className={`pyr-box${box.accent ? ' pyr-box-accent' : ''}${isActive ? ' pyr-box-active' : ''}${isDim ? ' pyr-dim' : ''}`}
+                    type={onSelect ? 'button' : undefined}
+                    onClick={onSelect ? () => onSelect(flat) : undefined}
+                    className={`pyr-box${box.accent ? ' pyr-box-accent' : ''}${isActive ? ' pyr-box-active' : ''}`}
                     style={{
                       width: `${box.width}%`,
                       transform: `rotate(${tilt(r, c)}deg)`,
@@ -126,11 +176,14 @@ export default function PlatformPyramid({ activeIndex = null }: PlatformPyramidP
                       }}
                     />
                     <span className="pyr-label">{box.label}</span>
-                  </div>
+                  </Box>
                 );
               })}
             </div>
           ))}
+
+          {/* Foundational tile — wider than the stack, shading away at the bottom */}
+          {community && <FoundationTileInner community={community} />}
         </div>
       </div>
 
@@ -229,9 +282,20 @@ export default function PlatformPyramid({ activeIndex = null }: PlatformPyramidP
           font-size: 14px;
           font-size: clamp(9.5px, 2.25cqw, 18px);
         }
-        .pyr-dim {
-          opacity: 0.3;
-          filter: saturate(0.5);
+        button.pyr-box {
+          background: none;
+          border: none;
+          font-family: inherit;
+          line-height: inherit;
+          cursor: pointer;
+        }
+        .pyr-foundation {
+          text-align: center;
+          color: #6b7280;
+          font-weight: 700;
+          letter-spacing: 0.02em;
+          font-size: 14px;
+          font-size: clamp(9.5px, 2.25cqw, 18px);
         }
         .pyr-box-active {
           scale: 1.08;

@@ -1,80 +1,192 @@
 'use client';
 
 import { Calendar } from 'lucide-react';
+import { Kalam } from 'next/font/google';
 import { usePostHog } from 'posthog-js/react';
 import { useEffect, useRef, useState } from 'react';
 
 import { GitHubIcon } from '@components/BrandIcons';
-import PlatformPyramid, { PYRAMID_ITEMS } from '@components/PlatformPyramid';
+import { formatStarCount } from '@components/GitHubStarButton';
+import PlatformPyramid, { FoundationTile, PYRAMID_ITEMS } from '@components/PlatformPyramid';
+import constants from '@constants';
+
+const {
+  github: {
+    archestra: {
+      orgName: githubOrgName,
+      archestra: { repoName: githubRepoName },
+    },
+  },
+} = constants;
+
+const kalam = Kalam({ subsets: ['latin'], weight: ['400', '700'] });
+
+type Community = { members: string };
+
+/** GitHub star count for the pyramid's foundation line */
+function useCommunityNumbers(): Community {
+  const [stars, setStars] = useState<number | null>(null);
+
+  useEffect(() => {
+    fetch(`https://api.github.com/repos/${githubOrgName}/${githubRepoName}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setStars(d.stargazers_count))
+      .catch(() => {});
+  }, []);
+
+  return { members: formatStarCount(stars ?? 4000) };
+}
 
 interface StepContent {
   headline: string;
-  body: string;
+  body: React.ReactNode;
   quote?: string;
   attribution?: string;
 }
 
+/** Inline docs link inside step body text */
+function D({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a
+      href={href}
+      className="text-teal-700 underline decoration-teal-600/30 underline-offset-2 hover:decoration-teal-600"
+    >
+      {children}
+    </a>
+  );
+}
+
 /**
  * Copy is grounded in verbatim customer language from sales-call transcripts
- * (VALUE_*.md analyses). Quotes are lightly trimmed and anonymized; two are
- * translated. Verify NDA constraints before publishing.
+ * (VALUE_*.md analyses) — bodies state what the platform actually does, quotes
+ * are lightly trimmed and anonymized; two are translated. Verify NDA
+ * constraints before publishing.
  */
 const STEP_CONTENT: Record<string, StepContent> = {
   'Agentic Chat': {
-    headline: 'Everyone gets an AI coworker — not just engineers',
-    body: 'Sales, support, accounting, HR: the whole company works in one chat, with agents that reach real corporate systems. SSO once a day, and every action runs under that person’s own identity.',
+    headline: 'For non-developers too',
+    body: (
+      <>
+        While developers use Claude Code (more about it later), <D href="/docs/platform-chat">the chat</D> is for
+        everyone else: support, sales, accounting, HR. People sign in with <D href="/docs/platform-sso">SSO</D> — Entra
+        ID, Okta, any OIDC provider. Every tool call runs under that person’s own identity. No shared service accounts.
+      </>
+    ),
     quote:
       'AI is a democratic tool here. Everyone uses it. If you’re an HR, you should also be able to connect to it and use it.',
     attribution: 'Platform architect, 10,000-person mobile gaming company',
   },
   'Apps & Skills': {
     headline: 'The chat window becomes the UI',
-    body: 'People package prompts and tools into reusable skills, and agents render live dashboards and mini-apps right inside the conversation. The good ones get reviewed and promoted org-wide.',
+    body: (
+      <>
+        <p>
+          A <D href="/docs/platform-agent-skills">skill</D> is a folder with instructions and scripts. Same format
+          Claude Code and Codex use, so skills move in both directions.
+        </p>
+        <p className="mt-3">
+          <D href="/docs/platform-apps">Apps</D> render real UI inside the conversation — dashboards, boards, forms.
+          Both start personal. Making one team- or org-wide is a reviewed promotion step.
+        </p>
+      </>
+    ),
     quote: 'Sorry, I just built my first MCP app… it actually renders metrics in the UI.',
     attribution: 'Infrastructure engineer, Fortune 50 company',
   },
   Projects: {
     headline: 'Shared context, not sixty private chats',
-    body: 'Projects keep the files, agents, and conversations of one piece of work together — including shared chats where a whole team collaborates with the same agent.',
+    body: (
+      <>
+        A <D href="/docs/platform-projects">project</D> holds everything for one goal: chats, files, scheduled tasks,
+        instructions. Files an agent writes persist across chats and runs. Scheduled tasks save output to the same
+        place. Sharing follows the platform’s <D href="/docs/platform-access-control">permission model</D>, re-checked
+        on every file operation.
+      </>
+    ),
     quote:
       'Could we have one chat with the same team members that is also interacting with an agent — bringing in multiple people from that team?',
     attribution: 'Platform lead, Fortune 50 company',
   },
   'Agent Runtime': {
     headline: 'Someone built a great agent. Now ship it to 1,000 people.',
-    body: 'Agents run server-side in sandboxes — scheduled, long-running, safe for many users to execute. Per-user execution and cost limits keep one bad loop from becoming an outage.',
+    body: (
+      <>
+        <D href="/docs/platform-agents">Agents</D> run server-side, in{' '}
+        <D href="/docs/platform-code-sandbox">sandboxed containers</D> with their own filesystem. Nothing executes on
+        users’ machines. A run starts from a schedule, <D href="/docs/platform-agent-triggers-email">an email</D>, or{' '}
+        <D href="/docs/platform-agent-triggers-webhook-a2a">a webhook</D>. Agents, skills, and hooks built in Claude
+        Code <D href="/docs/platform-migration-kit">migrate over</D>.{' '}
+        <D href="/docs/platform-costs-and-limits">Per-user execution and cost limits</D> cap how hard an agent can hit
+        downstream systems.
+      </>
+    ),
     quote: 'Another team took down Jira for two days because their agent is just beating the crap out of it.',
     attribution: 'Platform team, Fortune 50 company',
   },
   'MCP Orchestrator': {
-    headline: 'Hundreds of connectors. One catalog. No sprawl.',
-    body: 'Host MCP servers as containers in your own cluster and publish them to a central catalog with an approval flow — instead of everyone wiring up their own connectors with tokens in env vars.',
+    headline: 'MCP servers in K8S, behind an approval flow',
+    body: (
+      <>
+        MCP servers <D href="/docs/platform-orchestrator">run as containers in your own Kubernetes</D>. They publish to
+        one catalog. Anyone can submit a server; security reviews and approves it. Promotion from dev to staging to
+        production is a human gate. Each <D href="/docs/platform-environments">environment</D> has its own credentials
+        and network egress policy. No tokens pasted into env vars.
+      </>
+    ),
     quote:
       'When any kind of user can start adding MCP, it goes to review, to security, they approve it, and then automatically it’s added for your usage or for team usage.',
     attribution: 'Developer Experience PM, 10,000-person mobile gaming company',
   },
   RAG: {
-    headline: 'Your knowledge answers — permissions included',
-    body: 'Connect Confluence, Jira, drives, and internal docs. Source-system permissions survive into the AI layer, so people can only retrieve what they could already see.',
+    headline: 'RAG, but with source system’s permissions',
+    body: (
+      <>
+        Connect Confluence, Jira, drives, and internal docs into <D href="/docs/platform-knowledge">knowledge bases</D>.
+        Documents are indexed together with their ACLs. A query returns only what that user could already open in the
+        source system. Embeddings sit in pgvector, in your own Postgres. Nothing leaves your infrastructure.
+      </>
+    ),
     quote: 'We don’t want to just give people blanket access to ERP data.',
     attribution: 'IT & support lead, networking hardware company',
   },
   'LLM & MCP Proxies': {
-    headline: 'One gateway. Zero key distribution.',
-    body: 'One governed endpoint for every model and every MCP server. OAuth in front, virtual keys behind, and every token and tool call attributed to the actual person.',
+    headline: 'Gateway manages secrets',
+    body: (
+      <>
+        One <D href="/docs/platform-llm-proxy">OpenAI-compatible endpoint</D> in front of Azure OpenAI, Vertex,
+        Anthropic, and self-hosted models. Users get virtual keys; real provider keys never leave the vault. Every token
+        is attributed to a person. The <D href="/docs/platform-mcp-gateway">MCP gateway</D> handles the OAuth that
+        breaks everywhere else — dynamic client registration, on-behalf-of token exchange. Tools load on demand: a
+        70-tool Jira server costs ~600 context tokens, not ~60,000.
+      </>
+    ),
     quote:
       'People are saying, hey, we need to somehow distribute this singular API key to 1,000 people so they can just use this endpoint.',
     attribution: 'Senior Director of Tools & Infrastructure, Fortune 500 game studio',
   },
   'Security & Guardrails': {
-    headline: 'Zero trust, even for agents',
-    body: 'Taint tracking follows sensitive data through the conversation and disables dangerous tools before exfiltration can happen — policies enforced at the proxy, not in a PDF.',
+    headline: 'Static guardrails preventing data exfiltration',
+    body: (
+      <>
+        When a tool call returns sensitive data, the conversation is marked tainted.{' '}
+        <D href="/docs/platform-ai-tool-guardrails">Tools that could leak it switch off</D> — email, web requests — for
+        the rest of that conversation. Enforced at the proxy, deterministically. Not requested in a system prompt. You
+        define the configuration.
+      </>
+    ),
     quote: 'I’m already sweating right now. That’s a dangerous combo, right?',
     attribution: 'Senior Director, watching an agent hold a salary tool and an email tool at once',
   },
   'Observability & Cost Tracking': {
     headline: 'Every token, tool call, and dollar — attributed',
-    body: 'Full traces per user, team, and agent, exported over OpenTelemetry into the Grafana you already run. Budgets and per-user limits catch runaway spend before the invoice does.',
+    body: (
+      <>
+        Every request is traced: prompt, tool calls, tokens, cost. Every trace is attributed to a person, a team, and an
+        agent. Traces <D href="/docs/platform-observability">export over OpenTelemetry</D> to the Grafana or Splunk you
+        already run. <D href="/docs/platform-costs-and-limits">Budgets and per-user limits</D> cap runaway spend. Each
+        person sees their own usage.
+      </>
+    ),
     quote: 'I really liked that thing that shows costs per request. That’s just top-tier.',
     attribution: 'Head of Engineering, 200-person software company',
   },
@@ -186,20 +298,18 @@ function Backdrop() {
 function StepText({ index, active }: { index: number; active: boolean }) {
   const step = STEPS[index];
   return (
-    <div className={`transition-opacity duration-500 ${active ? 'opacity-100' : 'opacity-30'}`}>
+    <div className={`transition-opacity duration-300 ${active ? 'opacity-100' : 'opacity-60'}`}>
       <div className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-700">
         {String(index + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')} · {step.label}
       </div>
       <h2 className="mt-3 text-2xl sm:text-3xl xl:text-4xl font-bold tracking-[-0.02em] text-gray-950">
         {step.headline}
       </h2>
-      <p className="mt-4 text-base lg:text-lg leading-relaxed text-gray-600">{step.body}</p>
+      <div className="mt-4 text-base lg:text-lg leading-relaxed text-gray-600">{step.body}</div>
       {step.quote && (
         <figure className="mt-6 border-l-2 border-teal-600 pl-4 text-left">
-          <blockquote className="text-base lg:text-lg leading-relaxed text-gray-800 italic">“{step.quote}”</blockquote>
-          {step.attribution && (
-            <figcaption className="mt-2 text-sm text-gray-500 not-italic">— {step.attribution}</figcaption>
-          )}
+          <blockquote className="text-base lg:text-lg leading-relaxed text-gray-800">“{step.quote}”</blockquote>
+          {step.attribution && <figcaption className="mt-2 text-sm text-gray-500">— {step.attribution}</figcaption>}
         </figure>
       )}
     </div>
@@ -244,6 +354,7 @@ export default function HeroWalkthrough() {
   const activeRef = useRef(-1);
   const [active, setActive] = useState(-1);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const community = useCommunityNumbers();
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -301,6 +412,24 @@ export default function HeroWalkthrough() {
     };
   }, [reducedMotion]);
 
+  /**
+   * Scroll so step i's text block sits just past the detection line — the same
+   * line the scroll handler uses — so clicking a pyramid box activates exactly
+   * that step.
+   */
+  const scrollToStep = (i: number) => {
+    const isDesktop = window.innerWidth >= 1024;
+    const blocks = isDesktop ? desktopBlockRefs.current : mobileBlockRefs.current;
+    const el = blocks[i];
+    if (!el) return;
+    // Center the block in the viewport. Its top ends up well past the
+    // detection line while the next block's stays before it, so step i is the
+    // one that activates.
+    const rect = el.getBoundingClientRect();
+    const top = window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2;
+    window.scrollTo({ top, behavior: 'smooth' });
+  };
+
   if (reducedMotion) {
     return <StaticHero />;
   }
@@ -338,21 +467,56 @@ export default function HeroWalkthrough() {
                 <HeroCopy />
               </div>
 
-              {/* The scheme — glides from its hero spot to the left edge, then stays pinned */}
+              {/* The scheme — glides from its hero spot to the left edge, shrinking
+                  slightly and gaining a "Your Infrastructure" frame as it docks;
+                  the users axis fades and collapses on the way */}
+              <style>{`
+                .hero-scheme .pyr-axis {
+                  opacity: var(--px);
+                  width: calc(var(--px) * 14cqw);
+                  max-width: calc(var(--px) * 110px);
+                  min-width: 0;
+                  overflow: hidden;
+                }
+              `}</style>
               <div
-                className="absolute left-0 top-1/2 z-10 w-[52%] will-change-transform"
-                style={{ transform: 'translate3d(calc(var(--px) * (100cqw - 100%)), -50%, 0)' }}
+                className="hero-scheme absolute left-0 top-1/2 z-10 w-[46%] will-change-transform"
+                style={{
+                  transform:
+                    'translate3d(calc(var(--px) * (100cqw - 100%)), -50%, 0) scale(calc(1 - 0.1 * (1 - var(--px))))',
+                }}
               >
-                <PlatformPyramid activeIndex={activeIndex} />
+                <div className="relative">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -inset-x-5 -top-9 -bottom-5 rounded-2xl border-2 border-dashed border-gray-400/70"
+                    style={{ opacity: 'calc(1 - var(--px))' }}
+                  >
+                    <span
+                      className={`${kalam.className} absolute -top-3.5 left-5 bg-[#fafafa] px-2 text-base font-bold tracking-wide text-gray-500`}
+                    >
+                      Your Infrastructure
+                    </span>
+                  </div>
+                  <PlatformPyramid activeIndex={activeIndex} onSelect={scrollToStep} />
+                </div>
+                {/* Community tile — outside the infrastructure frame, hidden in the hero state */}
+                <FoundationTile
+                  community={community}
+                  className="absolute inset-x-0 top-full mt-6"
+                  style={{ opacity: 'calc(1 - var(--px))' }}
+                />
               </div>
             </div>
           </div>
         </div>
 
-        {/* Step column — scrolls naturally over the pinned viewport */}
-        <div className="relative z-20 mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-14">
+        {/* Step column — scrolls naturally over the pinned viewport. The
+            full-width container must not intercept pointer events meant for
+            the pinned scheme beneath it; only the text column itself does. */}
+        <div className="pointer-events-none relative z-20 mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-14">
           {/* Bottom padding keeps the scheme pinned until the last step has crossed the centerline */}
-          <div className="ml-auto w-[36%] pb-[60vh]">
+          <div className="pointer-events-auto ml-auto w-[44%] pb-[60vh]">
             {STEPS.map((step, i) => (
               <div
                 key={step.label}
@@ -368,17 +532,9 @@ export default function HeroWalkthrough() {
         </div>
       </div>
 
-      {/* Mobile / tablet: scheme pinned on top, hero copy + steps scroll beneath */}
+      {/* Mobile / tablet: no scheme — hero copy, then the steps as plain scrolling text */}
       <div className="lg:hidden">
-        <div className="sticky top-16 z-10 bg-[#fafafa] px-5 pt-4 pb-2">
-          <div className="mx-auto w-full max-w-[460px]">
-            <PlatformPyramid activeIndex={activeIndex} />
-          </div>
-          {/* Soft edge so text fades under the pinned scheme */}
-          <div className="pointer-events-none absolute inset-x-0 top-full h-8 bg-gradient-to-b from-[#fafafa] to-transparent" />
-        </div>
-
-        <div className="px-5 pt-16 pb-6 text-center">
+        <div className="flex min-h-[70vh] flex-col items-center justify-center px-5 py-16 text-center">
           <HeroCopy />
         </div>
 
@@ -389,7 +545,7 @@ export default function HeroWalkthrough() {
               ref={(el) => {
                 mobileBlockRefs.current[i] = el;
               }}
-              className="flex min-h-[46vh] items-center justify-center text-center"
+              className="flex min-h-[46vh] items-center justify-center py-14 text-center"
             >
               <div className="max-w-md">
                 <StepText index={i} active={active === i} />
