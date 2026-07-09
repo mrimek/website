@@ -1,14 +1,11 @@
 import { BookOpen, Home, Search } from 'lucide-react';
 import Link from 'next/link';
 
-import Header from '@components/Header';
-
+// Rendered inside app/docs/layout.tsx, which already provides Header, sidebar, and Footer.
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-
-      <main className="flex-1 relative flex items-center justify-center">
+    <div className="flex flex-col">
+      <div className="relative flex flex-1 items-center justify-center">
         {/* Grid Background */}
         <div
           className="absolute inset-0 z-0"
@@ -70,7 +67,7 @@ export default function NotFound() {
             </div>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

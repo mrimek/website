@@ -6,8 +6,11 @@
  *  Permanent (301) redirects for URLs that no longer exist or were renamed.
  *  Imported by `next.config.mjs` and returned from `redirects()`.
  *
+ *  Docs-page redirects (`/docs/<slug>`) live in `docs/redirects.json` in the
+ *  archestra repo and are merged in below — only non-docs routes go here.
+ *
  *  WHEN to add an entry here:
- *    - You renamed, moved, or deleted a public route (page, doc, blog post,
+ *    - You renamed, moved, or deleted a public route (page, blog post,
  *      catalog slug, marketing URL, etc.) that may have inbound links or be
  *      indexed by search engines.
  *    - You fixed a typo in a route segment that was already shipped.
@@ -42,84 +45,41 @@
  *  conditional redirects) belongs in `next.config.mjs` directly.
  * ───────────────────────────────────────────────────────────────────────────
  */
+import fs from 'node:fs';
+import path from 'node:path';
+
+// Docs redirects from the archestra repo; path resolution mirrors app/docs/lib/get-docs-path.ts.
+function loadDocsRedirects() {
+  const candidates = [
+    path.join(process.cwd(), '../../archestra/docs/redirects.json'),
+    path.join(process.cwd(), '.platform-docs/redirects.json'),
+  ];
+
+  for (const file of candidates) {
+    if (!fs.existsSync(file)) continue;
+    let redirects;
+    try {
+      ({ redirects } = JSON.parse(fs.readFileSync(file, 'utf8')));
+      if (!Array.isArray(redirects)) throw new Error('"redirects" is not an array');
+    } catch (error) {
+      // Fail the build loudly: silently dropping redirects would 404 indexed URLs.
+      throw new Error(`old-links-redirect: invalid docs redirects file ${file}: ${error.message}`);
+    }
+    return redirects.map(({ source, destination, permanent }) => ({
+      source,
+      destination,
+      permanent: permanent ?? true,
+    }));
+  }
+
+  console.warn(
+    'old-links-redirect: docs/redirects.json not found in archestra checkout or .platform-docs; docs redirects skipped'
+  );
+  return [];
+}
 
 /** @type {import('next').NextConfig['redirects'] extends () => Promise<infer R> ? R : never} */
-export const oldLinksRedirects = [
-  // Typos in shipped platform docs URLs.
-  {
-    source: '/docs/platfrom-quickstart',
-    destination: '/docs/platform-quickstart',
-    permanent: true,
-  },
-  {
-    source: '/docs/platfrom-developer-quickstart',
-    destination: '/docs/platform-developer-quickstart',
-    permanent: true,
-  },
-
-  // Stale inbound links surfaced via Search Console 404 report.
-  {
-    source: '/docs/developer-quickstart',
-    destination: '/docs/platform-developer-quickstart',
-    permanent: true,
-  },
-  {
-    source: '/platform-knowledge-connectors',
-    destination: '/docs/platform-knowledge',
-    permanent: true,
-  },
-  {
-    source: '/docs/platform-single-sign-on',
-    destination: '/docs/platform-identity-providers',
-    permanent: true,
-  },
-  {
-    // platform-knowledge-architecture was deleted in archestra-ai/archestra#6337
-    // (see knowledge-consolidation block below); point straight at the final page.
-    source: '/docs/platform-knowledge-sync-internals',
-    destination: '/docs/platform-knowledge',
-    permanent: true,
-  },
-
-  // Docs restructure in archestra-ai/archestra#6337 removed several standalone
-  // security pages (folded into the guardrails / built-in-subagents pages) and
-  // consolidated the knowledge pages into a single platform-knowledge page.
-  {
-    source: '/docs/platform-lethal-trifecta',
-    destination: '/docs/platform-ai-tool-guardrails#the-lethal-trifecta',
-    permanent: true,
-  },
-  {
-    source: '/docs/platform-dual-llm',
-    destination: '/docs/platform-built-in-subagents#dual-llm-agent',
-    permanent: true,
-  },
-  {
-    source: '/docs/platform-built-in-agents-policy-config',
-    destination: '/docs/platform-built-in-subagents#policy-configuration-subagent',
-    permanent: true,
-  },
-  {
-    source: '/docs/platform-security-concepts',
-    destination: '/docs/platform-ai-tool-guardrails',
-    permanent: true,
-  },
-  {
-    source: '/docs/platform-knowledge-architecture',
-    destination: '/docs/platform-knowledge',
-    permanent: true,
-  },
-  {
-    source: '/docs/platform-knowledge-bases',
-    destination: '/docs/platform-knowledge',
-    permanent: true,
-  },
-  {
-    source: '/docs/platform-knowledge-connectors',
-    destination: '/docs/platform-knowledge',
-    permanent: true,
-  },
-
+const siteRedirects = [
   // Community calls page was removed when the careers page landed (#420);
   // the community stream is the current community hub.
   {
@@ -147,3 +107,5 @@ export const oldLinksRedirects = [
     permanent: true,
   },
 ];
+
+export const oldLinksRedirects = [...loadDocsRedirects(), ...siteRedirects];

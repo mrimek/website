@@ -115,7 +115,7 @@ const STEP_CONTENT: Record<string, StepContent> = {
         <D href="/docs/platform-code-sandbox">sandboxed containers</D> with their own filesystem. Nothing executes on
         users’ machines. A run starts from a schedule, <D href="/docs/platform-agent-triggers-email">an email</D>, or{' '}
         <D href="/docs/platform-agent-triggers-webhook-a2a">a webhook</D>. Agents, skills, and hooks built in Claude
-        Code <D href="/docs/platform-migration-kit">migrate over</D>.{' '}
+        Code <D href="/docs/platform-migrate-from-claude-openclaw-hermes">migrate over</D>.{' '}
         <D href="/docs/platform-costs-and-limits">Per-user execution and cost limits</D> cap how hard an agent can hit
         downstream systems.
       </>
