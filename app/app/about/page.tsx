@@ -346,7 +346,7 @@ export default function AboutPage() {
                 <CardContent className="p-6 text-left">
                   <div className="flex justify-center mb-4">
                     <Image
-                      src="/team/mark.jpeg"
+                      src="/team/mark.jpg"
                       alt={MARK.name}
                       width={150}
                       height={150}
@@ -359,7 +359,7 @@ export default function AboutPage() {
                     {MARK.address.addressLocality}, {MARK.address.addressCountry}
                   </p>
                   <p className="text-gray-700 text-sm leading-relaxed mb-4">{MARK.description}</p>
-                  <EmailCodePanel email="abalashov@archestra.ai" />
+                  <EmailCodePanel email="mark@archestra.ai" />
                   <div className="flex justify-center gap-3 mt-3">
                     <a
                       href={MARK.sameAs}
