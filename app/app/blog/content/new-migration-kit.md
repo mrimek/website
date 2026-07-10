@@ -1,6 +1,6 @@
 ---
 title: 'New: Migrating from Claude, OpenClaw, Hermes to centralized platform'
-date: '2026-07-16'
+date: '2026-07-09'
 author: 'Joey Orlando'
 description: 'The migration kit inventories an existing agentic setup of personal agents and migrates it to a centralized agentic runtime in Archestra for further collaboration in your org.'
 image: '/blog/2026-07-16-new-migration-kit.webp'
