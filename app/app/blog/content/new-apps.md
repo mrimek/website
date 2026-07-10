@@ -44,6 +44,6 @@ I don't see a reason not to brag about it any time I have a chance 🤭. Which o
 
 ## Try it yourself!
 
-That's why I'm pretty proud of what we're rolling out compared to OpenAI's Sites. Archestra Apps serve the same purpose, but I believe we got the access model and the data layer right in a much more extendable, auditable, and enterprise-friendly way.
+Archestra 1.3.8 "Lyra" is out today — [update to 1.3.8 or newer](https://archestra.ai/docs/platform-deployment), open a chat, and describe the app you want over your connected data. Publish it for yourself, your team, or the whole org.
 
 The [Apps docs](https://archestra.ai/docs/platform-apps) cover the SDK, the data store, and the trust model.
