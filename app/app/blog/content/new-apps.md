@@ -46,6 +46,4 @@ I don't see a reason not to brag about it any time I have a chance 🤭. Which o
 
 That's why I'm pretty proud of what we're rolling out compared to OpenAI's Sites. Archestra Apps serve the same purpose, but I believe we got the access model and the data layer right in a much more extendable, auditable, and enterprise-friendly way.
 
-<iframe class="w-full aspect-video rounded-lg my-8" src="https://www.youtube.com/embed/hiQ2pocF6hs" title="Apps in Archestra" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-
 The [Apps docs](https://archestra.ai/docs/platform-apps) cover the SDK, the data store, and the trust model.
