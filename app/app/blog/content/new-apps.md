@@ -19,6 +19,10 @@ Okay, this is a little funny. We spent the last month building mini apps into Ar
 
 You build an App by talking to Archestra chat — and you get it immediately. No deploy needed.
 
+<div class="my-8 overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
+  <iframe class="aspect-video w-full" src="https://www.youtube.com/embed/mYvEsQCQc8M" title="Archestra Apps demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+</div>
+
 ## Our Apps aren't locked inside Archestra
 
 People will use apps **alongside AI** in most cases. It's just so handy to spin up a quick data viewer and keep tossing data back and forth in the chat.
@@ -47,3 +51,9 @@ I don't see a reason not to brag about it any time I have a chance 🤭. Which o
 Archestra 1.3.8 "Lyra" is out today — [update to 1.3.8 or newer](https://archestra.ai/docs/platform-deployment), open a chat, and describe the app you want over your connected data. Publish it for yourself, your team, or the whole org.
 
 The [Apps docs](https://archestra.ai/docs/platform-apps) cover the SDK, the data store, and the trust model.
+
+<div class="my-8 rounded-lg border border-[#e8b9aa] bg-[#fff4ef] p-5">
+  <p class="mb-2 text-lg font-bold leading-snug text-gray-900">Think you can build something cool with Apps?</p>
+  <p class="mb-4 text-base leading-relaxed text-gray-700">We're launching the Archestra Apps Hackathon. Build a useful internal tool, a dashboard, or something gloriously pointless - and compete for prizes.</p>
+  <a class="text-base font-medium text-blue-600 hover:underline" href="/apps-hackathon">Register for the hackathon →</a>
+</div>

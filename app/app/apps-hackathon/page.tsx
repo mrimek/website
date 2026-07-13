@@ -29,7 +29,8 @@ export default function AppsHackathonPage() {
 
         <section className="mx-auto flex min-h-[calc(100vh-105px)] w-full max-w-[1320px] items-center px-5 py-8 sm:px-8 lg:px-14">
           <div className="w-full max-w-2xl">
-            <div className="inline-flex items-center rounded-full border border-[#315f78]/15 bg-white/45 px-4 py-2 text-sm font-medium text-[#315f78] shadow-sm backdrop-blur-md">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#315f78]/15 bg-white/45 px-4 py-2 text-sm font-medium text-[#315f78] shadow-sm backdrop-blur-md">
+              <span className="h-2 w-2 rounded-full bg-[#d77d68] motion-safe:animate-pulse motion-safe:[animation-duration:3s]" />
               Upcoming
             </div>
 
@@ -43,10 +44,18 @@ export default function AppsHackathonPage() {
             </p>
 
             <p className="mt-3 max-w-xl text-base leading-7 text-[#526979]">
-              Dates, rules, and prizes announced soon. Register to get notified.
+              Dates, rules, and prizes announced soon. Register and we&apos;ll send you the details as soon as
+              they&apos;re ready.
             </p>
 
             <HackathonSignupForm />
+
+            <a
+              href="https://archestra.ai/blog/new-apps"
+              className="mt-4 inline-flex text-sm font-medium text-[#315f78] transition-colors hover:text-[#1B3A4B] hover:underline"
+            >
+              See what you can build with Archestra Apps →
+            </a>
           </div>
         </section>
       </main>
