@@ -235,7 +235,7 @@ export default {
     },
   },
   slack: {
-    joinCommunityUrl: 'https://join.slack.com/t/archestracommunity/shared_invite/zt-3q1cnvudy-SXlfy5mCfEZrqGdtH8V5zg',
+    joinCommunityUrl: 'https://join.slack.com/t/archestracommunity/shared_invite/zt-43p42r10m-Q2ckApRy3X6Qluvy3p0tLQ',
   },
   twitter: {
     handle: '@archestra_ai',
