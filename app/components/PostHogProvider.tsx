@@ -27,6 +27,7 @@ function PostHogSetup({ apiKey }: { apiKey: string }) {
       capture_pageview: false,
       capture_pageleave: true,
       capture_heatmaps: false,
+      disable_session_recording: true,
       opt_out_capturing_by_default: true,
     });
 
