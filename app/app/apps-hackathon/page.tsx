@@ -25,8 +25,7 @@ const DESCRIPTION =
 const OG_TITLE = 'Archestra Apps Hackathon 🦄 July 22-29';
 const OG_DESCRIPTION =
   'Turn a workflow into an app connected to your real data through MCP. $2,250 in prizes. Online, free, open worldwide.';
-// TODO: swap for a dedicated apps-hackathon-og.png once one exists in /public
-const OG_IMAGE = '/apps-hackathon-lyra-clean.png';
+const OG_IMAGE = '/apps-hackathon-og.jpeg';
 const PAGE_URL = `${websiteUrls.base}/apps-hackathon`;
 const BLOG_POST_URL = 'https://archestra.ai/blog/new-apps';
 
@@ -41,8 +40,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: OG_IMAGE,
-        width: 1200,
-        height: 630,
+        width: 1184,
+        height: 1188,
         alt: OG_TITLE,
       },
     ],
@@ -73,8 +72,21 @@ const JOURNEY = [
   {
     date: 'July 22-29',
     title: 'Build',
-    description:
-      'Describe an app in chat - a workflow tool, a dashboard, a game, anything - and Archestra generates it, connected to your real tools through MCP servers. Solo or with a team.',
+    description: (
+      <>
+        Pull Archestra from this{' '}
+        <Link
+          href={githubArchestraRepoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-[#315f78] underline decoration-[#315f78]/30 underline-offset-2 hover:text-[#1B3A4B]"
+        >
+          GitHub repo
+        </Link>
+        . Describe an app in chat - a workflow tool, a dashboard, a game, anything - and Archestra generates it,
+        connected to your real tools through MCP servers. Solo or with a team.
+      </>
+    ),
   },
   {
     date: 'By July 29',
