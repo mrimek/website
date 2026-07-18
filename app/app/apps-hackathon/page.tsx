@@ -61,7 +61,7 @@ const JOURNEY = [
   {
     date: 'Now',
     title: 'Register',
-    description: "Drop your email. That's the whole form.",
+    description: 'Drop your email on this page',
   },
   {
     date: 'July 22',
@@ -92,7 +92,7 @@ const JOURNEY = [
     date: 'By July 29',
     title: 'Submit',
     description:
-      "A video of your app (20 seconds or less), the prompt you used, and which MCP servers it talks to. Every eligible submission goes into the public gallery. Your video goes into the public gallery - use demo-safe data, not your company's real numbers.",
+      "A video of your creating and using your app, the prompt you used, and which MCP servers it talks to. Every eligible submission goes into the public gallery. Your video goes into the public gallery - use demo-safe data, not your company's real numbers.",
   },
   {
     date: 'August 4',
@@ -167,7 +167,7 @@ const FAQS = [
   {
     question: 'What does a submission look like?',
     answer:
-      "A video of the app in action (20 seconds or less), the prompt you used, the MCP servers it uses, and a one-sentence description. We'll send submission instructions in the brief.",
+      "A video of your creating and using your app, the prompt you used, the MCP servers it uses, and a one-sentence description. We'll send submission instructions in the brief.",
   },
   {
     question: 'Will my submission be public?',
@@ -307,8 +307,7 @@ export default function AppsHackathonPage() {
                   >
                     LinkedIn
                   </a>
-                  , add the post link to your submission. Most-liked post wins. Yes, campaigning for your own app is
-                  part of the game.
+                  , add the post link to your submission. Most-liked post wins.
                 </p>
               </div>
             </div>
