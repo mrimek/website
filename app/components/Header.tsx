@@ -1,8 +1,9 @@
 'use client';
 
-import { Menu, X } from 'lucide-react';
+import { ArrowRight, Menu, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
 import { GitHubStarButton } from '@components/GitHubStarButton';
@@ -17,10 +18,30 @@ const {
 
 export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
   const stats = useCommunityStats();
 
   return (
     <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/85 backdrop-blur-md">
+      {pathname !== '/apps-hackathon' && (
+        <Link
+          href="https://dub.sh/apps-banner"
+          className="group relative isolate flex min-h-10 items-center justify-center overflow-hidden bg-[#1B3A4B] px-4 py-2 text-white"
+          aria-label="Join the Archestra Apps Hackathon, July 22 to 29"
+        >
+          <span className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_50%,rgba(215,125,104,0.55),transparent_28%),radial-gradient(circle_at_80%_50%,rgba(112,165,184,0.4),transparent_30%)] opacity-80 transition-opacity group-hover:opacity-100" />
+          <span className="flex items-center justify-center gap-2.5 text-center text-xs sm:text-sm">
+            <span aria-hidden="true">🦄</span>
+            <span className="font-semibold">Archestra Apps Hackathon</span>
+            <span className="hidden text-white/45 sm:inline">·</span>
+            <span className="hidden text-white/80 sm:inline">July 22–29 · Build an app and win prizes</span>
+            <span className="ml-0.5 inline-flex items-center gap-1 font-semibold text-[#ffc3b4] transition-colors group-hover:text-white">
+              Join now
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </span>
+          </span>
+        </Link>
+      )}
       <div className="mx-auto flex h-16 w-full max-w-[1320px] items-center gap-6 px-5 sm:px-8 lg:px-14">
         <Link href="/" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
           <div className="relative h-[28px] w-[28px] shrink-0">
